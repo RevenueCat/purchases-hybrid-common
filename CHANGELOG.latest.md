@@ -1,3 +1,3 @@
 ## RevenueCat SDK
-### ✨ New Features
-* feat(ios): support passing a window scene for product and package purchases via Rick (@rickvdl)
+### 📦 Dependency Updates
+* Update the iOS SDK from 5.103.2 to 5.105.0 to support hard and soft paywalls in checkpoint workflows.
