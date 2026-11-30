@@ -33,10 +33,9 @@ Run it from the repository root:
 bundle exec fastlane ios test_cocoapods_installation
 ```
 
-The test clones PHC from the local Git checkout at its current commit and
-reads native dependency versions from the podspecs. Commit local PHC changes
-first. Set `PHC_COCOAPODS_GIT_URL` to check the same commit from a different Git
-source, or `PHC_COCOAPODS_TEST_DESTINATION` to select a simulator.
+The test installs PHC as a Git source holding the tree of its current commit,
+and reads native dependency versions from the podspecs. Commit local PHC changes
+first. Set `PHC_COCOAPODS_TEST_DESTINATION` to select a simulator.
 
 # Android
 
