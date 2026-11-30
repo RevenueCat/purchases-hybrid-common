@@ -1,3 +1,8 @@
+## 21.2.0
+## RevenueCat SDK
+### 📦 Dependency Updates
+* [AUTOMATIC] iOS 5.104.0 => 5.105.0 via RevenueCat Git Bot (@RCGitBot)
+
 ## 21.1.0
 ## RevenueCat SDK
 ### ✨ New Features
