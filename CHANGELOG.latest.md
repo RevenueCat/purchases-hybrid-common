@@ -1,3 +1,3 @@
 ## RevenueCat SDK
 ### 📦 Dependency Updates
-* Android 10.30.3 => 10.30.5 via Cesar de la Vega (@vegaro)
+* Android 10.30.5 => 10.30.7 via Cesar de la Vega (@vegaro)
