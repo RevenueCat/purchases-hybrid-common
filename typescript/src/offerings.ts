@@ -672,7 +672,7 @@ export interface SubscriptionOption {
   readonly storeProductId: string;
 
   /**
-   * Identifer of the subscription associated with this SubscriptionOption
+   * Identifier of the subscription associated with this SubscriptionOption
    * This will be subId
    */
   readonly productId: string;
