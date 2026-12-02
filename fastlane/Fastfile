@@ -440,6 +440,8 @@ desc "Run automatic bump in other repos"
 lane :bump_hybrid_dependencies do |options|
   version_number_for_bump = current_version_number
   repo_name = options[:repo_name]
+  pipeline_id = options[:pipeline_id]
+  UI.user_error!("Pass the pipeline_id of #{repo_name}'s CircleCI pipeline") if pipeline_id.to_s.empty?
 
   latest_published = latest_published_version_number
   if latest_published && Gem::Version.new(version_number_for_bump) < latest_published
@@ -471,12 +473,16 @@ lane :bump_hybrid_dependencies do |options|
     parameters["js_mappings_sha"] = js_mappings_sha
   end
 
-  uri = URI.parse("https://circleci.com/api/v2/project/github/RevenueCat/#{repo_name}/pipeline")
+  # Projects that check out through the GitHub App, like the SDK monorepo, reject the older
+  # /pipeline endpoint, so a pipeline is named by its ID.
+  uri = URI.parse("https://circleci.com/api/v2/project/gh/RevenueCat/#{repo_name}/pipeline/run")
   request = Net::HTTP::Post.new(uri)
-  request.basic_auth(ENV['CIRCLECI_TOKEN'], "")
+  request["Circle-Token"] = ENV['CIRCLECI_TOKEN']
   request.content_type = "application/json"
   request.body = JSON.dump({
-    "branch" => "main",
+    "definition_id" => pipeline_id,
+    "config" => { "branch" => "main" },
+    "checkout" => { "branch" => "main" },
     "parameters" => parameters
   })
 
