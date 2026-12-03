@@ -462,6 +462,8 @@ lane :bump_hybrid_dependencies do |options|
     "version" => "#{version_number_for_bump}",
     "automatic" => true
   }
+  # A pipeline of an SDK in the monorepo runs from the repo root unless it gets the SDK's folder.
+  parameters["sdk_root"] = options[:sdk_root] unless options[:sdk_root].to_s.empty?
 
   # purchases-flutter vendors the purchases-js-hybrid-mappings web bundle, so it
   # verifies the copy it downloads against the sha256 of the artifact we just
