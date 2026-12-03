@@ -53,6 +53,7 @@ import com.revenuecat.purchases.getStorefrontCountryCodeWith
 import com.revenuecat.purchases.getVirtualCurrenciesWith
 import com.revenuecat.purchases.hybridcommon.mappers.LogHandlerWithMapping
 import com.revenuecat.purchases.hybridcommon.mappers.MappedProductCategory
+import com.revenuecat.purchases.hybridcommon.mappers.mainScope
 import com.revenuecat.purchases.hybridcommon.mappers.map
 import com.revenuecat.purchases.hybridcommon.mappers.mapAsync
 import com.revenuecat.purchases.hybridcommon.mappers.toMap
@@ -75,6 +76,7 @@ import com.revenuecat.purchases.restorePurchasesWith
 import com.revenuecat.purchases.syncAttributesAndOfferingsIfNeededWith
 import com.revenuecat.purchases.syncPurchasesWith
 import com.revenuecat.purchases.virtualcurrencies.VirtualCurrencies
+import kotlinx.coroutines.launch
 import java.net.URL
 
 @Deprecated(
@@ -1932,9 +1934,27 @@ internal fun convertToInt(value: Any?): Int? {
  * Resolves configured rewards for an exact, case-sensitive ad unit ID using the native SDK's cache
  * or on-demand fetch. A null result means configuration is unavailable or malformed, or the ad unit ID is empty.
  * A map with a null reward and empty moreRewards means configuration resolved successfully with no reward.
+ * Reports a configuration error if Purchases has not been configured. The callback runs on the main thread.
  */
 fun getAdRewards(adUnitId: String, onResult: OnNullableResult) {
-    Purchases.sharedInstance.getAdRewards(adUnitId) { rewards ->
+    val purchases = try {
+        if (Purchases.isConfigured) Purchases.sharedInstance else null
+    } catch (_: UninitializedPropertyAccessException) {
+        // Purchases can be closed between the configuration check and the singleton lookup.
+        null
+    }
+    if (purchases == null) {
+        mainScope.launch {
+            onResult.onError(
+                PurchasesError(
+                    PurchasesErrorCode.ConfigurationError,
+                    "Configure Purchases before calling getAdRewards.",
+                ).map(),
+            )
+        }
+        return
+    }
+    purchases.getAdRewards(adUnitId) { rewards ->
         onResult.onReceived(rewards?.map())
     }
 }

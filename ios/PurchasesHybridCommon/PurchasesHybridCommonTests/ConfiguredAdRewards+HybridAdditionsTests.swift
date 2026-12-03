@@ -58,6 +58,36 @@ class ConfiguredAdRewardsHybridAdditionsTests: XCTestCase {
                        ["type": "unsupported_reward"] as NSDictionary)
     }
 
+    func testAccessorReportsConfigurationErrorOnceOnMainThreadWhenUnconfigured() throws {
+        guard #available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *) else {
+            throw XCTSkip("Configured ad rewards are unavailable on this OS version")
+        }
+
+        let previousPurchases = Purchases.isConfigured ? Purchases.shared : nil
+        let previousDelegate = previousPurchases?.delegate
+        Purchases.clearSingleton()
+        defer {
+            if let previousPurchases = previousPurchases {
+                Purchases.setDefaultInstance(previousPurchases)
+                previousPurchases.delegate = previousDelegate
+            }
+        }
+
+        let completed = self.expectation(description: "configuration error")
+        completed.assertForOverFulfill = true
+        DispatchQueue.global().async {
+            CommonFunctionality.getAdRewards(adUnitId: "unit") { result, error in
+                XCTAssertTrue(Thread.isMainThread)
+                XCTAssertNil(result)
+                XCTAssertEqual(error?.code, ErrorCode.configurationError.rawValue)
+                XCTAssertEqual(error?.info["readableErrorCode"] as? String, "CONFIGURATION_ERROR")
+                completed.fulfill()
+            }
+        }
+
+        self.waitForExpectations(timeout: 2)
+    }
+
     @available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *)
     func testAccessorPreservesExactAdUnitIDAndUnavailableResult() {
         let completed = self.expectation(description: "unavailable")

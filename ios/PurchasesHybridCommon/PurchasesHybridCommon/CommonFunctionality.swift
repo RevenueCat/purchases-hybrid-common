@@ -1528,6 +1528,7 @@ internal extension CommonFunctionality {
     /// A nil result means configuration is unavailable or malformed, or the ad unit ID is empty.
     /// A dictionary with a null reward and empty moreRewards means configuration resolved successfully with no reward.
     /// The native SDK uses cached configuration or fetches it on demand.
+    /// On supported OS versions, reports a configuration error if Purchases has not been configured.
     /// The completion is called on the main thread.
     @objc(getAdRewardsWithAdUnitId:completion:)
     static func getAdRewards(
@@ -1543,7 +1544,15 @@ internal extension CommonFunctionality {
             return
         }
         Self.fetchAdRewards(adUnitId: adUnitId, completion: completion) { adUnitId in
-            await Purchases.shared.adRewards(forAdUnitId: adUnitId)
+            // The SDK can call a log handler while holding its singleton lock.
+            guard Purchases.isConfigured else {
+                throw NSError(
+                    domain: ErrorCode.errorDomain,
+                    code: ErrorCode.configurationError.rawValue,
+                    userInfo: [NSLocalizedDescriptionKey: "Configure Purchases before calling getAdRewards."]
+                )
+            }
+            return await Purchases.shared.adRewards(forAdUnitId: adUnitId)
         }
     }
 
@@ -1555,12 +1564,18 @@ internal extension CommonFunctionality {
     @nonobjc static func fetchAdRewards(
         adUnitId: String,
         completion: @escaping ([String: Any]?, ErrorContainer?) -> Void,
-        fetch: @escaping (String) async -> ConfiguredAdRewards?
+        fetch: @escaping (String) async throws -> ConfiguredAdRewards?
     ) {
         _ = Task<Void, Never> {
-            let rewards = await fetch(adUnitId)
-            await MainActor.run {
-                completion(rewards?.rc_dictionary, nil)
+            do {
+                let rewards = try await fetch(adUnitId)
+                await MainActor.run {
+                    completion(rewards?.rc_dictionary, nil)
+                }
+            } catch {
+                await MainActor.run {
+                    completion(nil, Self.createErrorContainer(error: error))
+                }
             }
         }
     }
