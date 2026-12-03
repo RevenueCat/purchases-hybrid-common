@@ -40,7 +40,7 @@ files_to_update_android_dependency = {
 files_to_update_js_dependency = {
     'purchases-js-hybrid-mappings/package.json' => ['"@revenuecat/purchases-js": "{x}"']
 }
-internal_repo_name = 'purchases-hybrid-common_internal'
+internal_repo_name = current_repo_name
 public_repo_name = 'purchases-hybrid-common'
 changelog_latest_path = './CHANGELOG.latest.md'
 changelog_path = './CHANGELOG.md'
@@ -288,11 +288,7 @@ end
 
 desc "Tag current branch with current version number"
 lane :tag_current_branch do |options|
-  version_number = current_version_number
-  check_no_git_tag_exists(version_number)
-
-  add_git_tag(tag: version_number)
-  push_git_tags(tag: version_number)
+  create_release_tag(version: current_version_number)
 end
 
 private_lane :trigger_action do |options|
@@ -682,13 +678,15 @@ def current_version_number
 end
 
 def open_automatic_release_prs(repo_name)
+  # In the monorepo, other SDKs' release PRs are open in the same repo.
+  release_branch_prefix = "release/#{Fastlane::Helper::ReleaseTagsHelper.tag_prefix}"
   Fastlane::Helper::GitHubHelper.github_api_call_with_retry(
     server_url: 'https://api.github.com',
     http_method: 'GET',
     api_token: ENV['GITHUB_PULL_REQUEST_API_TOKEN'],
     path: "/repos/RevenueCat/#{repo_name}/pulls?state=open&base=main&per_page=100"
   )[:json].select do |pull_request|
-    pull_request['head']['ref'].start_with?('release/') && pull_request['title'].start_with?('[AUTOMATIC]')
+    pull_request['head']['ref'].start_with?(release_branch_prefix) && pull_request['title'].start_with?('[AUTOMATIC]')
   end
 end
 
@@ -779,12 +777,6 @@ end
 
 def get_root_folder
   File.expand_path('../../', __FILE__)
-end
-
-def check_no_git_tag_exists(version_number)
-  if git_tag_exists(tag: version_number, remote: true, remote_name: 'origin')
-    raise "git tag with version #{version_number} already exists!"
-  end
 end
 
 def detect_bump_type(a, b)
