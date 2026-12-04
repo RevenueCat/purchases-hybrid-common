@@ -24,6 +24,12 @@ import { mapPurchaseResult } from './mappers/purchase_result_mapper';
 import { mapLogLevel } from './mappers/log_level_mapper';
 import { mapVirtualCurrencies } from './mappers/virtual_currencies_mapper';
 
+/** Parameters for fetching offerings. */
+export interface GetOfferingsParams {
+  /** ISO 4217 currency code to fetch product details for. */
+  readonly currency?: string;
+}
+
 export class PurchasesCommon {
   private static instance: PurchasesCommon | null = null;
   private static proxyUrl: string | null = null;
@@ -31,7 +37,8 @@ export class PurchasesCommon {
 
   private purchases: Purchases;
 
-  private offeringsCache: Offerings | null = null;
+  private offeringsCacheByCurrency = new Map<string | undefined, Offerings>();
+  private latestOfferingsCacheKey: string | undefined | null = null;
 
   static configure(configuration: {
     apiKey: string;
@@ -171,10 +178,10 @@ export class PurchasesCommon {
     }
   }
 
-  public async getOfferings(): Promise<Record<string, unknown>> {
+  public async getOfferings(params?: GetOfferingsParams): Promise<Record<string, unknown>> {
     try {
-      const offerings = await this.purchases.getOfferings();
-      this.offeringsCache = offerings;
+      const offerings = await this.fetchOfferings(params?.currency);
+      this.setLatestCachedOfferings(offerings, params?.currency);
       return mapOfferings(offerings);
     } catch (error) {
       this.handleError(error);
@@ -226,6 +233,7 @@ export class PurchasesCommon {
   public async purchasePackage(purchaseParams: {
     packageIdentifier: string;
     presentedOfferingContext: Record<string, unknown>;
+    currency?: string;
     optionIdentifier?: string;
     customerEmail?: string;
     selectedLocale?: string;
@@ -247,6 +255,7 @@ export class PurchasesCommon {
   public async _purchaseSimulatedStorePackage(purchaseParams: {
     packageIdentifier: string;
     presentedOfferingContext: Record<string, unknown>;
+    currency?: string;
   }): Promise<Record<string, unknown>> {
     try {
       const nativePurchaseParams: PurchaseParams =
@@ -293,11 +302,12 @@ export class PurchasesCommon {
     }
     let offering: Offering | null = null;
     if (params?.offeringIdentifier) {
-      if (this.offeringsCache?.all[params.offeringIdentifier]) {
-        offering = this.offeringsCache.all[params.offeringIdentifier];
+      const cachedOfferings = this.getLatestCachedOfferings();
+      if (cachedOfferings?.all[params.offeringIdentifier]) {
+        offering = cachedOfferings.all[params.offeringIdentifier];
       } else {
-        const offerings = await this.purchases.getOfferings();
-        this.offeringsCache = offerings;
+        const offerings = await this.fetchOfferings();
+        this.setLatestCachedOfferings(offerings);
         offering = offerings.all[params.offeringIdentifier];
       }
       if (offering && params.presentedOfferingContext) {
@@ -416,18 +426,13 @@ export class PurchasesCommon {
   private async findPackageToPurchase(
     packageIdentifier: string,
     offeringIdentifier: string,
+    currency?: string,
   ): Promise<Package> {
-    let rcPackage: Package | null = null;
-    if (this.offeringsCache?.all[offeringIdentifier]) {
-      const offering = this.offeringsCache.all[offeringIdentifier];
-      rcPackage =
-        offering.availablePackages.find(
-          currentPackage => currentPackage.identifier === packageIdentifier,
-        ) ?? null;
-    }
+    let rcPackage = this.findCachedPackage(packageIdentifier, offeringIdentifier, currency);
     if (!rcPackage) {
       try {
-        const offerings = await this.purchases.getOfferings();
+        const offerings = await this.fetchOfferings(currency);
+        this.setCachedOfferings(offerings, currency);
         const offering: Offering = offerings.all[offeringIdentifier];
         if (!offering) {
           const purchasesError = new PurchasesError(
@@ -461,6 +466,65 @@ export class PurchasesCommon {
     return rcPackage;
   }
 
+  private findCachedPackage(
+    packageIdentifier: string,
+    offeringIdentifier: string,
+    currency: unknown,
+  ): Package | null {
+    const normalizedCurrency = this.normalizeCurrency(currency);
+    const offering = this.getCachedOfferings(normalizedCurrency)?.all[offeringIdentifier];
+    return (
+      offering?.availablePackages.find(
+        currentPackage =>
+          currentPackage.identifier === packageIdentifier &&
+          (normalizedCurrency === undefined ||
+            currentPackage.product.currentPrice.currency === normalizedCurrency),
+      ) ?? null
+    );
+  }
+
+  private getCachedOfferings(currency?: unknown): Offerings | undefined {
+    const normalizedCurrency = this.normalizeCurrency(currency);
+    const offerings = this.offeringsCacheByCurrency.get(normalizedCurrency);
+    if (offerings || normalizedCurrency === undefined) {
+      return offerings;
+    }
+    return this.offeringsCacheByCurrency.get(undefined);
+  }
+
+  private getLatestCachedOfferings(): Offerings | undefined {
+    return this.latestOfferingsCacheKey === null
+      ? undefined
+      : this.offeringsCacheByCurrency.get(this.latestOfferingsCacheKey);
+  }
+
+  private setLatestCachedOfferings(offerings: Offerings, currency?: unknown): void {
+    const normalizedCurrency = this.normalizeCurrency(currency);
+    this.setCachedOfferings(offerings, normalizedCurrency);
+    this.latestOfferingsCacheKey = normalizedCurrency;
+  }
+
+  private setCachedOfferings(offerings: Offerings, currency?: unknown): void {
+    this.offeringsCacheByCurrency.set(this.normalizeCurrency(currency), offerings);
+  }
+
+  private fetchOfferings(currency?: unknown): Promise<Offerings> {
+    const normalizedCurrency = this.normalizeCurrency(currency);
+    return this.purchases.getOfferings(
+      normalizedCurrency === undefined ? undefined : { currency: normalizedCurrency },
+    );
+  }
+
+  private normalizeCurrency(currency: unknown): string | undefined {
+    if (currency == null) {
+      return undefined;
+    }
+    if (typeof currency !== 'string') {
+      throw new TypeError('Currency must be a string.');
+    }
+    return currency;
+  }
+
   private async setReservedCustomerAttribute(
     reservedCustomerAttribute: ReservedCustomerAttribute,
     value: string | null,
@@ -475,6 +539,7 @@ export class PurchasesCommon {
   private async createNativePurchaseParams(purchaseParams: {
     packageIdentifier: string;
     presentedOfferingContext: Record<string, unknown>;
+    currency?: string;
     optionIdentifier?: string;
     customerEmail?: string;
     selectedLocale?: string;
@@ -494,6 +559,7 @@ export class PurchasesCommon {
       const rcPackage = await this.findPackageToPurchase(
         purchaseParams.packageIdentifier,
         presentedOfferingIdentifier,
+        purchaseParams.currency,
       );
       let nativePurchaseOption: PurchaseOption | null = null;
       if (purchaseParams.optionIdentifier) {

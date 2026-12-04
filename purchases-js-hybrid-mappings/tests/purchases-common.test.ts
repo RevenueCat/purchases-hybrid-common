@@ -1,4 +1,4 @@
-import { PurchasesCommon } from '../src/purchases-common';
+import { GetOfferingsParams, PurchasesCommon } from '../src/purchases-common';
 import {
   CustomerInfo,
   EntitlementInfo,
@@ -138,6 +138,29 @@ describe('PurchasesCommon', () => {
     weekly: null,
     paywall_components: null,
   };
+
+  const packageWithCurrency = (currency: string): Package => {
+    const product = {
+      ...mockMonthlyProduct,
+      currentPrice: {
+        ...mockMonthlyProduct.currentPrice,
+        currency,
+      },
+    };
+    return {
+      ...mockMonthlyPackage,
+      rcBillingProduct: product,
+      webBillingProduct: product,
+      product,
+    };
+  };
+
+  const offeringWithPackage = (rcPackage: Package): Offering => ({
+    ...mockOffering,
+    availablePackages: [rcPackage],
+    packagesById: { [rcPackage.identifier]: rcPackage },
+    monthly: rcPackage,
+  });
 
   const mockPurchaseResult: PurchaseResult = {
     customerInfo: customerInfo,
@@ -494,6 +517,7 @@ describe('PurchasesCommon', () => {
       const purchaseParams = {
         packageIdentifier: 'test_package',
         presentedOfferingContext: { offeringIdentifier: 'test_offering' },
+        currency: 'USD',
         customerEmail: 'test@example.com',
       };
 
@@ -514,6 +538,97 @@ describe('PurchasesCommon', () => {
         selectedLocale: 'es-US',
         defaultLocale: undefined,
       });
+    });
+
+    it('should purchase a cached package in its original currency', async () => {
+      const eurPackage = packageWithCurrency('EUR');
+      const usdPackage = packageWithCurrency('USD');
+      const eurOffering = offeringWithPackage(eurPackage);
+      const usdOffering = offeringWithPackage(usdPackage);
+      mockPurchasesInstance.getOfferings
+        .mockResolvedValueOnce({ all: { test_offering: eurOffering }, current: eurOffering })
+        .mockResolvedValueOnce({ all: { test_offering: usdOffering }, current: usdOffering });
+      mockPurchasesInstance.purchase.mockResolvedValue(mockPurchaseResult);
+
+      await purchasesCommon.getOfferings({ currency: 'EUR' });
+      await purchasesCommon.getOfferings({ currency: 'USD' });
+      await purchasesCommon.purchasePackage({
+        packageIdentifier: 'test_package',
+        presentedOfferingContext: { offeringIdentifier: 'test_offering' },
+        currency: 'EUR',
+        customerEmail: 'test@example.com',
+      });
+
+      expect(mockPurchasesInstance.getOfferings).toHaveBeenCalledTimes(2);
+      expect(mockPurchasesInstance.purchase).toHaveBeenCalledWith(
+        expect.objectContaining({ rcPackage: eurPackage }),
+      );
+    });
+
+    it('should keep the default cache separate from currency-specific caches', async () => {
+      const usdPackage = packageWithCurrency('USD');
+      const eurPackage = packageWithCurrency('EUR');
+      const usdOffering = offeringWithPackage(usdPackage);
+      const eurOffering = offeringWithPackage(eurPackage);
+      mockPurchasesInstance.getOfferings
+        .mockResolvedValueOnce({ all: { test_offering: usdOffering }, current: usdOffering })
+        .mockResolvedValueOnce({ all: { test_offering: eurOffering }, current: eurOffering });
+      mockPurchasesInstance.purchase.mockResolvedValue(mockPurchaseResult);
+
+      await purchasesCommon.getOfferings();
+      await purchasesCommon.getOfferings({ currency: 'EUR' });
+      await purchasesCommon.purchasePackage({
+        packageIdentifier: 'test_package',
+        presentedOfferingContext: { offeringIdentifier: 'test_offering' },
+        customerEmail: 'test@example.com',
+      });
+
+      expect(mockPurchasesInstance.getOfferings).toHaveBeenCalledTimes(2);
+      expect(mockPurchasesInstance.purchase).toHaveBeenCalledWith(
+        expect.objectContaining({ rcPackage: usdPackage }),
+      );
+    });
+
+    it('should refetch when the default cached package has a different currency', async () => {
+      const usdPackage = packageWithCurrency('USD');
+      const eurPackage = packageWithCurrency('EUR');
+      const usdOffering = offeringWithPackage(usdPackage);
+      const eurOffering = offeringWithPackage(eurPackage);
+      mockPurchasesInstance.getOfferings
+        .mockResolvedValueOnce({ all: { test_offering: usdOffering }, current: usdOffering })
+        .mockResolvedValueOnce({ all: { test_offering: eurOffering }, current: eurOffering });
+      mockPurchasesInstance.purchase.mockResolvedValue(mockPurchaseResult);
+
+      await purchasesCommon.getOfferings();
+      await purchasesCommon.purchasePackage({
+        packageIdentifier: 'test_package',
+        presentedOfferingContext: { offeringIdentifier: 'test_offering' },
+        currency: 'EUR',
+        customerEmail: 'test@example.com',
+      });
+
+      expect(mockPurchasesInstance.getOfferings).toHaveBeenNthCalledWith(1, undefined);
+      expect(mockPurchasesInstance.getOfferings).toHaveBeenNthCalledWith(2, {
+        currency: 'EUR',
+      });
+      expect(mockPurchasesInstance.purchase).toHaveBeenCalledWith(
+        expect.objectContaining({ rcPackage: eurPackage }),
+      );
+    });
+
+    it('should reject a non-string purchase currency before accessing the cache', async () => {
+      const purchaseParams = {
+        packageIdentifier: 'test_package',
+        presentedOfferingContext: { offeringIdentifier: 'test_offering' },
+        currency: 123,
+      } as unknown as Parameters<PurchasesCommon['purchasePackage']>[0];
+
+      await expect(purchasesCommon.purchasePackage(purchaseParams)).rejects.toThrow(
+        'Currency must be a string.',
+      );
+
+      expect(mockPurchasesInstance.getOfferings).not.toHaveBeenCalled();
+      expect(mockPurchasesInstance.purchase).not.toHaveBeenCalled();
     });
 
     it('should handle purchase errors', async () => {
@@ -538,6 +653,60 @@ describe('PurchasesCommon', () => {
         },
         underlyingErrorMessage: '',
       });
+    });
+  });
+
+  describe('getOfferings', () => {
+    beforeEach(() => {
+      purchasesCommon = PurchasesCommon.configure({
+        apiKey: 'test_api_key',
+        appUserId: 'test_user_id',
+        flavor: 'test_flavor',
+        flavorVersion: '1.0.0',
+      });
+    });
+
+    it('forwards the currency to purchases-js', async () => {
+      mockPurchasesInstance.getOfferings.mockResolvedValue({
+        all: {},
+        current: null,
+      });
+
+      await purchasesCommon.getOfferings({ currency: 'EUR' });
+
+      expect(mockPurchasesInstance.getOfferings).toHaveBeenCalledWith({ currency: 'EUR' });
+    });
+
+    it('normalizes a null currency to the default currency', async () => {
+      mockPurchasesInstance.getOfferings.mockResolvedValue({
+        all: { test_offering: mockOffering },
+        current: mockOffering,
+      });
+      mockPurchasesInstance.purchase.mockResolvedValue(mockPurchaseResult);
+
+      await purchasesCommon.getOfferings({
+        currency: null,
+      } as unknown as GetOfferingsParams);
+      await purchasesCommon.purchasePackage({
+        packageIdentifier: 'test_package',
+        presentedOfferingContext: { offeringIdentifier: 'test_offering' },
+      });
+
+      expect(mockPurchasesInstance.getOfferings).toHaveBeenCalledWith(undefined);
+      expect(mockPurchasesInstance.getOfferings).toHaveBeenCalledTimes(1);
+      expect(mockPurchasesInstance.purchase).toHaveBeenCalledWith(
+        expect.objectContaining({ rcPackage: mockMonthlyPackage }),
+      );
+    });
+
+    it('rejects a non-string currency', async () => {
+      await expect(
+        purchasesCommon.getOfferings({
+          currency: 123,
+        } as unknown as GetOfferingsParams),
+      ).rejects.toThrow('Currency must be a string.');
+
+      expect(mockPurchasesInstance.getOfferings).not.toHaveBeenCalled();
     });
   });
 
@@ -804,6 +973,76 @@ describe('PurchasesCommon', () => {
       expect(result).toBe('PURCHASED');
       expect(mockPurchasesInstance.presentPaywall).toHaveBeenCalledWith({
         offering: mockOffering,
+        customerEmail: undefined,
+      });
+    });
+
+    it('should pass the latest currency-specific offering from cache', async () => {
+      const eurPackage = packageWithCurrency('EUR');
+      const eurOffering = offeringWithPackage(eurPackage);
+      mockPurchasesInstance.getOfferings.mockResolvedValue({
+        all: { test_offering: eurOffering },
+        current: eurOffering,
+      });
+      mockPurchasesInstance.presentPaywall.mockResolvedValue(mockPurchaseResult);
+
+      await purchasesCommon.getOfferings({ currency: 'EUR' });
+      const result = await purchasesCommon.presentPaywall({
+        offeringIdentifier: 'test_offering',
+      });
+
+      expect(result).toBe('PURCHASED');
+      expect(mockPurchasesInstance.getOfferings).toHaveBeenCalledTimes(1);
+      expect(mockPurchasesInstance.presentPaywall).toHaveBeenCalledWith({
+        offering: eurOffering,
+        customerEmail: undefined,
+      });
+    });
+
+    it('should use the most recently fetched currency-specific offering', async () => {
+      const eurOffering = offeringWithPackage(packageWithCurrency('EUR'));
+      const usdOffering = offeringWithPackage(packageWithCurrency('USD'));
+      mockPurchasesInstance.getOfferings
+        .mockResolvedValueOnce({ all: { test_offering: eurOffering }, current: eurOffering })
+        .mockResolvedValueOnce({ all: { test_offering: usdOffering }, current: usdOffering });
+      mockPurchasesInstance.presentPaywall.mockResolvedValue(mockPurchaseResult);
+
+      await purchasesCommon.getOfferings({ currency: 'EUR' });
+      await purchasesCommon.getOfferings({ currency: 'USD' });
+      await purchasesCommon.presentPaywall({ offeringIdentifier: 'test_offering' });
+
+      expect(mockPurchasesInstance.getOfferings).toHaveBeenCalledTimes(2);
+      expect(mockPurchasesInstance.presentPaywall).toHaveBeenCalledWith({
+        offering: usdOffering,
+        customerEmail: undefined,
+      });
+    });
+
+    it('should not replace the latest offering after a purchase-triggered fetch', async () => {
+      const eurPackage = packageWithCurrency('EUR');
+      const usdPackage = packageWithCurrency('USD');
+      const eurOffering = offeringWithPackage(eurPackage);
+      const usdOffering = offeringWithPackage(usdPackage);
+      mockPurchasesInstance.getOfferings
+        .mockResolvedValueOnce({ all: { test_offering: eurOffering }, current: eurOffering })
+        .mockResolvedValueOnce({ all: { test_offering: usdOffering }, current: usdOffering });
+      mockPurchasesInstance.purchase.mockResolvedValue(mockPurchaseResult);
+      mockPurchasesInstance.presentPaywall.mockResolvedValue(mockPurchaseResult);
+
+      await purchasesCommon.getOfferings({ currency: 'EUR' });
+      await purchasesCommon.purchasePackage({
+        packageIdentifier: 'test_package',
+        presentedOfferingContext: { offeringIdentifier: 'test_offering' },
+        currency: 'USD',
+      });
+      await purchasesCommon.presentPaywall({ offeringIdentifier: 'test_offering' });
+
+      expect(mockPurchasesInstance.getOfferings).toHaveBeenCalledTimes(2);
+      expect(mockPurchasesInstance.purchase).toHaveBeenCalledWith(
+        expect.objectContaining({ rcPackage: usdPackage }),
+      );
+      expect(mockPurchasesInstance.presentPaywall).toHaveBeenCalledWith({
+        offering: eurOffering,
         customerEmail: undefined,
       });
     });

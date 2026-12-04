@@ -189,13 +189,58 @@
       "preserveMemberOrder": false,
       "members": [
         {
+          "kind": "Interface",
+          "canonicalReference": "@revenuecat/purchases-js-hybrid-mappings!GetOfferingsParams:interface",
+          "docComment": "/**\n * Parameters for fetching offerings.\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare interface GetOfferingsParams "
+            }
+          ],
+          "fileUrlPath": "dist/index.d.ts",
+          "releaseTag": "Public",
+          "name": "GetOfferingsParams",
+          "preserveMemberOrder": false,
+          "members": [
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@revenuecat/purchases-js-hybrid-mappings!GetOfferingsParams#currency:member",
+              "docComment": "/**\n * ISO 4217 currency code to fetch product details for.\n */\n",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "readonly currency?: "
+                },
+                {
+                  "kind": "Content",
+                  "text": "string"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isReadonly": true,
+              "isOptional": true,
+              "releaseTag": "Public",
+              "name": "currency",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              }
+            }
+          ],
+          "extendsTokenRanges": []
+        },
+        {
           "kind": "Class",
           "canonicalReference": "@revenuecat/purchases-js-hybrid-mappings!PurchasesCommon:class",
           "docComment": "",
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "declare class PurchasesCommon "
+              "text": "export declare class PurchasesCommon "
             }
           ],
           "fileUrlPath": "dist/index.d.ts",
@@ -502,7 +547,16 @@
               "excerptTokens": [
                 {
                   "kind": "Content",
-                  "text": "getOfferings(): "
+                  "text": "getOfferings(params?: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "GetOfferingsParams",
+                  "canonicalReference": "@revenuecat/purchases-js-hybrid-mappings!GetOfferingsParams:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "): "
                 },
                 {
                   "kind": "Reference",
@@ -529,13 +583,22 @@
               ],
               "isStatic": false,
               "returnTypeTokenRange": {
-                "startIndex": 1,
-                "endIndex": 5
+                "startIndex": 3,
+                "endIndex": 7
               },
               "releaseTag": "Public",
               "isProtected": false,
               "overloadIndex": 1,
-              "parameters": [],
+              "parameters": [
+                {
+                  "parameterName": "params",
+                  "parameterTypeTokenRange": {
+                    "startIndex": 1,
+                    "endIndex": 2
+                  },
+                  "isOptional": true
+                }
+              ],
               "isOptional": false,
               "isAbstract": false,
               "name": "getOfferings"
@@ -907,7 +970,7 @@
                 },
                 {
                   "kind": "Content",
-                  "text": "<string, unknown>;\n        optionIdentifier?: string;\n        customerEmail?: string;\n        selectedLocale?: string;\n        defaultLocale?: string;\n    }"
+                  "text": "<string, unknown>;\n        currency?: string;\n        optionIdentifier?: string;\n        customerEmail?: string;\n        selectedLocale?: string;\n        defaultLocale?: string;\n    }"
                 },
                 {
                   "kind": "Content",

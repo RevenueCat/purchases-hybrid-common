@@ -6,6 +6,11 @@
 
 import { PaywallInteractionEvent } from '@revenuecat/purchases-js';
 
+// @public
+export interface GetOfferingsParams {
+    readonly currency?: string;
+}
+
 // @public (undocumented)
 export class PurchasesCommon {
     // (undocumented)
@@ -28,7 +33,7 @@ export class PurchasesCommon {
     // (undocumented)
     static getInstance(): PurchasesCommon;
     // (undocumented)
-    getOfferings(): Promise<Record<string, unknown>>;
+    getOfferings(params?: GetOfferingsParams): Promise<Record<string, unknown>>;
     // (undocumented)
     getVirtualCurrencies(): Promise<Record<string, unknown>>;
     // (undocumented)
@@ -55,6 +60,7 @@ export class PurchasesCommon {
     purchasePackage(purchaseParams: {
         packageIdentifier: string;
         presentedOfferingContext: Record<string, unknown>;
+        currency?: string;
         optionIdentifier?: string;
         customerEmail?: string;
         selectedLocale?: string;
