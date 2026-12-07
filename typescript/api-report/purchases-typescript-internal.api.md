@@ -439,6 +439,8 @@ export enum PURCHASES_ERROR_CODE {
     // (undocumented)
     INVALID_WEB_PURCHASE_TOKEN = "39",
     // (undocumented)
+    ITEM_NOT_PURCHASED_ERROR = "43",
+    // (undocumented)
     LOG_OUT_ANONYMOUS_USER_ERROR = "22",
     // (undocumented)
     MISSING_RECEIPT_FILE_ERROR = "9",
