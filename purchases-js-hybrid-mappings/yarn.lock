@@ -737,10 +737,10 @@
     "@nodelib/fs.scandir" "2.1.5"
     fastq "^1.6.0"
 
-"@revenuecat/purchases-js@1.80.0":
-  version "1.80.0"
-  resolved "https://registry.yarnpkg.com/@revenuecat/purchases-js/-/purchases-js-1.80.0.tgz#a90c7703928f203b83eb8bf385a709a26eece61a"
-  integrity sha512-hBCUp1jTexUQY5eL3BI/uHovT+gXAMtOVnDmAGhzEr1/pale0AJKK4RIfPrbhUM1lPEUius4KizpdfaPJFfERg==
+"@revenuecat/purchases-js@1.81.0":
+  version "1.81.0"
+  resolved "https://registry.yarnpkg.com/@revenuecat/purchases-js/-/purchases-js-1.81.0.tgz#39b8e24589609b323badd2e3639b4e14e064518d"
+  integrity sha512-4TAtzMIfmSvNHbimAd9xMd8NCBJ/AhyxgkLbPNQL5VRECmN9umtVu0cjcwLp1x9fMTc423+QsFe+F9E5uvQEFg==
 
 "@rollup/plugin-node-resolve@^15.2.3":
   version "15.3.1"
