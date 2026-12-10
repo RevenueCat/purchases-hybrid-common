@@ -1,11 +1,6 @@
 ## RevenueCat SDK
-### 🐞 Bugfixes
-* fix(android): release detached checkpoint error dialog factories via Cesar de la Vega (@vegaro)
 ### 📦 Dependency Updates
-* [RENOVATE] Update dependency revenuecat to v6.5.0 via RevenueCat Git Bot (@RCGitBot)
-* [RENOVATE] Update dependency revenuecat to v6.4.1 via RevenueCat Git Bot (@RCGitBot)
+* \[AUTOMATIC\] iOS 5.107.0 =\> 5.108.0 Android 11.7.0 =\> 11.8.0 via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-hybrid-common_internal#130](https://github.com/RevenueCat/purchases-hybrid-common_internal/pull/130))
 
 ### 🔄 Other Changes
-* ci: attach a context to trigger-dependent-updates via Álvaro Brey (@AlvaroBrey)
-* ci: run update-error-codes from the SDK folder via Álvaro Brey (@AlvaroBrey)
-* [AUTOMATIC] Update generated error codes via RevenueCat Git Bot (@RCGitBot)
+* ci: link public commits and internal PRs in release notes ([`8c8a1fb`](https://github.com/RevenueCat/purchases-hybrid-common/commit/8c8a1fb7555035a21453bc938dc73d39df756635)) via Antonio Pallares (@ajpallares) ([RevenueCat/purchases-hybrid-common_internal#131](https://github.com/RevenueCat/purchases-hybrid-common_internal/pull/131))
