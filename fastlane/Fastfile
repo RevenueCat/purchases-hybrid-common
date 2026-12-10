@@ -63,7 +63,7 @@ lane :bump do |options|
     next_version: options[:next_version],
     automatic_release: options[:automatic_release],
     is_prerelease: options[:is_prerelease],
-    omit_pr_references_in_changelog_files: true
+    public_repo_name: public_repo_name
   )
 end
 
@@ -106,7 +106,7 @@ lane :hotfix do |options|
     files_to_update: files_with_version_number,
     files_to_update_without_prerelease_modifiers: files_with_version_number_without_prerelease_modifiers,
     repo_name: internal_repo_name,
-    omit_pr_references_in_changelog_files: true,
+    public_repo_name: public_repo_name,
     dry_run: options[:dry_run]
   )
 end
