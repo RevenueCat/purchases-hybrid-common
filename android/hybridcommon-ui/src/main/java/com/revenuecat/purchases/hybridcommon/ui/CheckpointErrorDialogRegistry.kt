@@ -5,11 +5,14 @@ package com.revenuecat.purchases.hybridcommon.ui
 import com.revenuecat.purchases.InternalRevenueCatAPI
 import com.revenuecat.purchases.ui.revenuecatui.checkpoints.ErrorDialogFactory
 import com.revenuecat.purchases.ui.revenuecatui.checkpoints.ErrorDialogFactory.Outcome
+import java.util.WeakHashMap
 
 internal val defaultCheckpointErrorDialogRegistry = CheckpointErrorDialogRegistry()
 
-/** Tracks pending dialog requests and detached calls. */
+/** Tracks pending dialog requests and live factories. */
 internal class CheckpointErrorDialogRegistry {
+
+    class Factory(val callId: String)
 
     private data class PendingRequest(
         val callId: String,
@@ -18,27 +21,31 @@ internal class CheckpointErrorDialogRegistry {
 
     private val lock = Any()
     private val pending = mutableMapOf<String, PendingRequest>()
-    private val detachedCallIds = mutableSetOf<String>()
-    private var currentGeneration = 0L
 
-    /** Factories use this to detect global cancellation. */
-    val generation: Long get() = synchronized(lock) { currentGeneration }
+    // Native may discard a factory without a terminal callback (for example, after navigating back).
+    private val factories = WeakHashMap<Factory, Unit>()
 
-    fun isDetached(callId: String, generation: Long = this.generation): Boolean =
-        synchronized(lock) { generation != currentGeneration || callId in detachedCallIds }
+    fun begin(callId: String): Factory = synchronized(lock) {
+        Factory(callId).also { factories[it] = Unit }
+    }
+
+    fun finish(factory: Factory) {
+        synchronized(lock) { factories.remove(factory) }
+    }
+
+    val factoryCount: Int get() = synchronized(lock) { factories.size }
 
     /** Atomically rejects requests from detached factories. Completions run outside the lock. */
     fun register(
         requestId: String,
-        callId: String,
+        factory: Factory,
         completion: ErrorDialogFactory.Completion,
-        generation: Long = this.generation,
     ): Boolean {
         val registered = synchronized(lock) {
-            if (generation != currentGeneration || callId in detachedCallIds) {
+            if (factory !in factories) {
                 false
             } else {
-                pending[requestId] = PendingRequest(callId, completion)
+                pending[requestId] = PendingRequest(factory.callId, completion)
                 true
             }
         }
@@ -61,23 +68,13 @@ internal class CheckpointErrorDialogRegistry {
     /** Separates invalidation from callbacks so both checkpoint protocols can be invalidated before either resumes. */
     fun takeCancelled(callId: String?): List<ErrorDialogFactory.Completion> = synchronized(lock) {
         if (callId == null) {
-            currentGeneration++
-            detachedCallIds.clear()
+            factories.clear()
             pending.values.toList().also { pending.clear() }
         } else {
-            detachedCallIds.add(callId)
+            factories.keys.removeAll { it.callId == callId }
             val requests = pending.values.filter { it.callId == callId }
             pending.entries.removeAll { it.value.callId == callId }
             requests
         }
     }.map { it.completion }
-
-    /** Clears [callId]'s detached marker unless this factory belongs to an older generation. */
-    fun clearDetached(callId: String, generation: Long = this.generation) {
-        synchronized(lock) {
-            if (generation == currentGeneration) {
-                detachedCallIds.remove(callId)
-            }
-        }
-    }
 }

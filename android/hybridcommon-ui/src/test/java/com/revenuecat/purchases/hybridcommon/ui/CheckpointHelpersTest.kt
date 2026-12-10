@@ -486,7 +486,7 @@ class CheckpointHelpersTest {
             val registry = CheckpointErrorDialogRegistry()
             val completions = mutableListOf<Outcome>()
             val requestId = "request-$index"
-            registry.register(requestId, "call", ErrorDialogFactory.Completion { completions += it })
+            registry.register(requestId, registry.begin("call"), ErrorDialogFactory.Completion { completions += it })
 
             resolveErrorDialog(requestId, payload, registry)
 
@@ -570,7 +570,6 @@ class CheckpointHelpersTest {
 
         assertEquals(1, completions.size)
         assertEquals(Outcome.UseDefault, completions.single())
-        assertTrue(registry.isDetached("c1"))
     }
 
     @Test
@@ -606,7 +605,6 @@ class CheckpointHelpersTest {
         val noopListener = object : CheckpointListener {
             override fun onCheckpointPassed(result: Map<String, Any?>) = Unit
         }
-        val generation = registry.generation
         val started1 = presentWithCallId(callId = "c1", listener = noopListener, registry = registry)
         val started2 = presentWithCallId(callId = "c2", listener = noopListener, registry = registry)
         started1.params.errorDialogFactory!!.createDialog(fp) { completions["c1"] = it }
@@ -616,8 +614,6 @@ class CheckpointHelpersTest {
 
         assertEquals(Outcome.UseDefault, completions["c1"])
         assertEquals(Outcome.UseDefault, completions["c2"])
-        assertTrue(registry.isDetached("c1", generation))
-        assertTrue(registry.isDetached("c2", generation))
     }
 
     @Test
@@ -699,7 +695,7 @@ class CheckpointHelpersTest {
     }
 
     @Test
-    fun `onCheckpointPassed clears the detached marker for that callId`() {
+    fun `onCheckpointPassed still delivers the result after dialog cancellation`() {
         val registry = CheckpointErrorDialogRegistry()
         val listener = RecordingListener()
         val customer = mockk<CustomerInfo>()
@@ -707,11 +703,9 @@ class CheckpointHelpersTest {
         val started = presentWithCallId(callId = "c1", listener = listener, registry = registry)
 
         cancelErrorDialogs("c1", registry)
-        assertTrue(registry.isDetached("c1"))
 
         started.callback.onCheckpointPassed(result(customer, flow = null))
 
-        assertFalse(registry.isDetached("c1"))
         assertEquals(
             listOf(mapOf("customer" to mapOf("originalAppUserId" to "user"), "flow" to null)),
             listener.passed,

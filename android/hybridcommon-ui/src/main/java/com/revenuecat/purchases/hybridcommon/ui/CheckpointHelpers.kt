@@ -117,7 +117,7 @@ fun resolveErrorDialog(requestId: String, outcome: Map<String, Any?>?) {
 
 /**
  * Cancels requests for [callId], or all requests when null. Canceled requests use the SDK default.
- * A call stays detached until it passes; null invalidates all existing factories.
+ * Late requests from a canceled factory use the SDK default. Passing null invalidates all existing factories.
  */
 fun cancelErrorDialogs(callId: String?) {
     cancelErrorDialogs(callId, defaultCheckpointErrorDialogRegistry)
@@ -152,12 +152,12 @@ internal fun presentCheckpoint(
         return
     }
     val call = paywallRegistry.begin(callId)
-    val generation = registry.generation
+    val factory = if (hasErrorDialogFactory) registry.begin(callId) else null
     val builder = CheckpointParams.Builder()
         .setCustomVariables(customVariables.toCustomVariableValues() ?: emptyMap())
         .setPresentationMode(presentationMode.toFlowPresentationMode())
-    if (hasErrorDialogFactory) {
-        builder.setErrorDialogFactory(createErrorDialogFactory(callId, generation, listener, registry))
+    if (factory != null) {
+        builder.setErrorDialogFactory(createErrorDialogFactory(factory, listener, registry))
     }
     if (useCustomPaywallPresenter) {
         builder.setPaywallPresenter(
@@ -177,7 +177,7 @@ internal fun presentCheckpoint(
     start(identifier, builder.build()) { result ->
         if (paywallRegistry.isAttached(call)) {
             paywallRegistry.finish(call)
-            registry.clearDetached(callId, generation)
+            factory?.let(registry::finish)
             listener.onCheckpointPassed(
                 mapOf("customer" to result.customer.map(), "flow" to result.flow?.toMap()),
             )
@@ -186,14 +186,13 @@ internal fun presentCheckpoint(
 }
 
 private fun createErrorDialogFactory(
-    callId: String,
-    generation: Long,
+    factory: CheckpointErrorDialogRegistry.Factory,
     listener: CheckpointListener,
     registry: CheckpointErrorDialogRegistry,
 ): ErrorDialogFactory {
     return ErrorDialogFactory { params, completion ->
         val requestId = UUID.randomUUID().toString()
-        if (!registry.register(requestId, callId, completion, generation)) {
+        if (!registry.register(requestId, factory, completion)) {
             return@ErrorDialogFactory
         }
         listener.onErrorDialogRequested(

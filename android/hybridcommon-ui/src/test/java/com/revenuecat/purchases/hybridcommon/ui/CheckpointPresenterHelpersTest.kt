@@ -81,10 +81,10 @@ class CheckpointPresenterHelpersTest {
 
     private data class Started(val params: CheckpointParams, val callback: CheckpointPassedCallback)
 
-    private fun present(custom: Boolean = true, factory: Boolean = false): Started {
+    private fun present(custom: Boolean = true, factory: Boolean = false, callId: String = "call"): Started {
         var started: Started? = null
         presentCheckpoint(
-            "upgrade", "call", mapOf("premium" to false), "MODAL_SHEET", custom, factory, listener,
+            "upgrade", callId, mapOf("premium" to false), "MODAL_SHEET", custom, factory, listener,
             isConfigured = { true },
             start = { _, params, callback -> started = Started(params, callback) },
             registry = errors, paywallRegistry = paywalls,
@@ -105,6 +105,27 @@ class CheckpointPresenterHelpersTest {
             "premium" to CustomVariableValue.Boolean(false),
         )
         checkNotNull(started.params.paywallPresenter).present(params) { onCompletion(it) }
+    }
+
+    @Test
+    fun `detaching checkpoints releases their factories while another engine remains active`() {
+        val foreground = present(factory = true, callId = "foreground")
+        val params = mockk<ErrorDialogFactory.Params>()
+        every { params.kind } returns CheckpointFailureKind.FLOW_RESULT_SYNC_FAILED
+        every { params.error } returns PurchasesError(PurchasesErrorCode.NetworkError, "offline")
+        repeat(100) { index ->
+            val id = "background-$index"
+            val factory = checkNotNull(present(factory = true, callId = id).params.errorDialogFactory)
+            detachCheckpoint(id, null, errors, paywalls)
+            assertEquals(1, errors.factoryCount)
+            val outcomes = mutableListOf<ErrorDialogFactory.Outcome>()
+            factory.createDialog(params) { outcomes += it }
+            assertEquals(listOf(ErrorDialogFactory.Outcome.UseDefault), outcomes)
+        }
+        checkNotNull(foreground.params.errorDialogFactory).createDialog(params) {}
+        resolveErrorDialog(errorRequests.single(), null, errors)
+        foreground.callback.onCheckpointPassed(checkpointResult)
+        assertEquals(listOf(passedResult), passed)
     }
 
     @Test

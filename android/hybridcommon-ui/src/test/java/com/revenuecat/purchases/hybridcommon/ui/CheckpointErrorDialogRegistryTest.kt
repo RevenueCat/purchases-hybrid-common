@@ -24,7 +24,7 @@ class CheckpointErrorDialogRegistryTest {
     fun `resolve calls completion with the supplied dialog`() {
         var received: Outcome = Outcome.Suppress
         val completion = recordingCompletion { received = it }
-        registry.register("req1", "call1", completion)
+        registry.register("req1", registry.begin("call1"), completion)
 
         val result = registry.resolve("req1", Outcome.Show(CheckpointErrorDialog("Error!", "OK")))
 
@@ -36,7 +36,7 @@ class CheckpointErrorDialogRegistryTest {
     fun `resolve calls completion with UseDefault`() {
         var received: Outcome = Outcome.Suppress
         val completion = recordingCompletion { received = it }
-        registry.register("req1", "call1", completion)
+        registry.register("req1", registry.begin("call1"), completion)
 
         val result = registry.resolve("req1", Outcome.UseDefault)
 
@@ -47,7 +47,7 @@ class CheckpointErrorDialogRegistryTest {
     @Test
     fun `resolve returns false and does nothing for an unknown requestId`() {
         val completion = recordingCompletion { }
-        registry.register("req1", "call1", completion)
+        registry.register("req1", registry.begin("call1"), completion)
 
         val result = registry.resolve("unknown", Outcome.Show(CheckpointErrorDialog("msg", "OK")))
 
@@ -60,7 +60,7 @@ class CheckpointErrorDialogRegistryTest {
     fun `resolve returns false on the second call for the same requestId`() {
         val completions = mutableListOf<Outcome>()
         val completion = recordingCompletion { completions += it }
-        registry.register("req1", "call1", completion)
+        registry.register("req1", registry.begin("call1"), completion)
 
         val first = registry.resolve("req1", Outcome.Show(CheckpointErrorDialog("msg", "OK")))
         val second = registry.resolve("req1", Outcome.UseDefault)
@@ -76,8 +76,9 @@ class CheckpointErrorDialogRegistryTest {
         val dialogs = mutableMapOf<String, Outcome>()
         val c1 = recordingCompletion { dialogs["req1"] = it }
         val c2 = recordingCompletion { dialogs["req2"] = it }
-        registry.register("req1", "call1", c1)
-        registry.register("req2", "call1", c2)
+        val factory = registry.begin("call1")
+        registry.register("req1", factory, c1)
+        registry.register("req2", factory, c2)
 
         registry.resolve("req1", Outcome.Show(CheckpointErrorDialog("msg1", "OK")))
         registry.resolve("req2", Outcome.UseDefault)
@@ -89,7 +90,7 @@ class CheckpointErrorDialogRegistryTest {
     @Test
     fun `resolve forwards Suppress without replacing it with UseDefault`() {
         val completions = mutableListOf<Outcome>()
-        registry.register("request", "call", recordingCompletion { completions += it })
+        registry.register("request", registry.begin("call"), recordingCompletion { completions += it })
 
         assertTrue(registry.resolve("request", Outcome.Suppress))
         assertFalse(registry.resolve("request", Outcome.UseDefault))
@@ -104,9 +105,9 @@ class CheckpointErrorDialogRegistryTest {
     @Test
     fun `cancel(callId) completes all pending requests for that callId with UseDefault`() {
         val completions = mutableMapOf<String, Outcome>()
-        registry.register("req1", "call1", recordingCompletion { completions["req1"] = it })
-        registry.register("req2", "call1", recordingCompletion { completions["req2"] = it })
-        registry.register("req3", "call2", recordingCompletion { completions["req3"] = it })
+        registry.register("req1", registry.begin("call1"), recordingCompletion { completions["req1"] = it })
+        registry.register("req2", registry.begin("call1"), recordingCompletion { completions["req2"] = it })
+        registry.register("req3", registry.begin("call2"), recordingCompletion { completions["req3"] = it })
 
         registry.cancel("call1")
 
@@ -116,17 +117,10 @@ class CheckpointErrorDialogRegistryTest {
     }
 
     @Test
-    fun `cancel(callId) marks the callId detached`() {
-        assertFalse(registry.isDetached("call1"))
-        registry.cancel("call1")
-        assertTrue(registry.isDetached("call1"))
-    }
-
-    @Test
     fun `cancel(callId) leaves later resolves for that requestId ignored`() {
         val completions = mutableListOf<Outcome>()
         val completion = recordingCompletion { completions += it }
-        registry.register("req1", "call1", completion)
+        registry.register("req1", registry.begin("call1"), completion)
         registry.cancel("call1")
 
         // req1 was already cancelled; resolve should find nothing
@@ -139,19 +133,12 @@ class CheckpointErrorDialogRegistryTest {
     }
 
     @Test
-    fun `cancel(callId) with no pending requests still marks callId detached`() {
-        registry.cancel("call1")
-        assertTrue(registry.isDetached("call1"))
-    }
-
-    @Test
     fun `registration after cancellation completes immediately instead of leaving a pending request`() {
         val completions = mutableListOf<Outcome>()
-        // Cancellation can happen after a factory checks isDetached but before it registers.
-        assertFalse(registry.isDetached("call1"))
+        val factory = registry.begin("call1")
         registry.cancel("call1")
 
-        registry.register("req1", "call1", recordingCompletion { completions += it })
+        registry.register("req1", factory, recordingCompletion { completions += it })
 
         assertEquals(listOf(Outcome.UseDefault), completions)
         assertFalse(registry.resolve("req1", Outcome.Suppress))
@@ -163,19 +150,16 @@ class CheckpointErrorDialogRegistryTest {
 
     @Test
     fun `cancel(null) completes all pending requests with UseDefault and detaches all factories`() {
-        val generation = registry.generation
         val completions = mutableMapOf<String, Outcome>()
-        registry.register("req1", "call1", recordingCompletion { completions["req1"] = it })
-        registry.register("req2", "call2", recordingCompletion { completions["req2"] = it })
-        registry.register("req3", "call2", recordingCompletion { completions["req3"] = it })
+        registry.register("req1", registry.begin("call1"), recordingCompletion { completions["req1"] = it })
+        registry.register("req2", registry.begin("call2"), recordingCompletion { completions["req2"] = it })
+        registry.register("req3", registry.begin("call2"), recordingCompletion { completions["req3"] = it })
 
         registry.cancel(null)
 
         assertEquals(Outcome.UseDefault, completions["req1"])
         assertEquals(Outcome.UseDefault, completions["req2"])
         assertEquals(Outcome.UseDefault, completions["req3"])
-        assertTrue(registry.isDetached("call1", generation))
-        assertTrue(registry.isDetached("call2", generation))
     }
 
     @Test
@@ -184,32 +168,12 @@ class CheckpointErrorDialogRegistryTest {
     }
 
     @Test
-    fun `cancel(null) detaches factories without pending requests`() {
-        val generation = registry.generation
-
-        registry.cancel(null)
-
-        assertTrue(registry.isDetached("call1", generation))
-    }
-
-    @Test
-    fun `cancel(null) allows a new factory to reuse a cancelled callId`() {
-        val oldGeneration = registry.generation
-        registry.cancel("call1")
-
-        registry.cancel(null)
-
-        assertTrue(registry.isDetached("call1", oldGeneration))
-        assertFalse(registry.isDetached("call1", registry.generation))
-    }
-
-    @Test
-    fun `registration from an old generation completes immediately after global cancellation`() {
-        val generation = registry.generation
+    fun `registration from an old factory completes immediately after global cancellation`() {
+        val factory = registry.begin("call1")
         val completions = mutableListOf<Outcome>()
         registry.cancel(null)
 
-        val registered = registry.register("req1", "call1", recordingCompletion { completions += it }, generation)
+        val registered = registry.register("req1", factory, recordingCompletion { completions += it })
 
         assertFalse(registered)
         assertEquals(listOf(Outcome.UseDefault), completions)
@@ -223,16 +187,15 @@ class CheckpointErrorDialogRegistryTest {
             for (callId in listOf("call1", null)) {
                 repeat(100) {
                     val registry = CheckpointErrorDialogRegistry()
-                    val generation = registry.generation
+                    val factory = registry.begin("call1")
                     val completions = AtomicInteger()
                     val start = CountDownLatch(1)
                     val registration = executor.submit {
                         check(start.await(5, TimeUnit.SECONDS))
                         registry.register(
                             "req1",
-                            "call1",
+                            factory,
                             recordingCompletion { completions.incrementAndGet() },
-                            generation,
                         )
                     }
                     val cancellation = executor.submit {
@@ -259,9 +222,10 @@ class CheckpointErrorDialogRegistryTest {
             for (callId in listOf("call1", null)) {
                 repeat(100) {
                     val registry = CheckpointErrorDialogRegistry()
+                    val factory = registry.begin("call1")
                     val completions = List(100) { AtomicInteger() }
                     completions.forEachIndexed { index, count ->
-                        registry.register("req$index", "call1", recordingCompletion { count.incrementAndGet() })
+                        registry.register("req$index", factory, recordingCompletion { count.incrementAndGet() })
                     }
                     val start = CountDownLatch(1)
                     val resolution = executor.submit {
@@ -285,37 +249,6 @@ class CheckpointErrorDialogRegistryTest {
         } finally {
             executor.shutdownNow()
         }
-    }
-
-    // endregion
-
-    // region clearDetached
-
-    @Test
-    fun `clearDetached removes the detached marker so future requests can reach the handler`() {
-        registry.cancel("call1")
-        assertTrue(registry.isDetached("call1"))
-
-        registry.clearDetached("call1")
-
-        assertFalse(registry.isDetached("call1"))
-    }
-
-    @Test
-    fun `clearDetached from an old factory does not clear cancellation in the current runtime`() {
-        val oldGeneration = registry.generation
-        registry.cancel(null)
-        registry.cancel("call1")
-
-        registry.clearDetached("call1", oldGeneration)
-
-        assertTrue(registry.isDetached("call1", registry.generation))
-    }
-
-    @Test
-    fun `clearDetached on a non-detached callId is a no-op`() {
-        registry.clearDetached("call1")
-        assertFalse(registry.isDetached("call1"))
     }
 
     // endregion
