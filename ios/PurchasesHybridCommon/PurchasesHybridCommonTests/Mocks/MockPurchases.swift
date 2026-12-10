@@ -9,6 +9,8 @@ import StoreKit
 
 #if canImport(UIKit)
 import UIKit
+#elseif canImport(AppKit)
+import AppKit
 #endif
 
 final class MockPurchases: PurchasesType {
@@ -715,6 +717,34 @@ extension MockPurchases {
     func presentMultiSeatInvitationSheet(
         for package: Package,
         from viewController: UIViewController
+    ) async throws {
+        fatalError("Not mocked")
+    }
+    #endif
+
+    #if os(macOS) && canImport(AppKit)
+    @available(macOS 27.3, *)
+    @available(iOS, unavailable)
+    @available(watchOS, unavailable)
+    @available(tvOS, unavailable)
+    @available(visionOS, unavailable)
+    @objc(presentMultiSeatInvitationSheetForStoreProduct:fromWindow:completion:)
+    func presentMultiSeatInvitationSheet(
+        for storeProduct: StoreProduct,
+        from window: NSWindow
+    ) async throws {
+        fatalError("Not mocked")
+    }
+
+    @available(macOS 27.3, *)
+    @available(iOS, unavailable)
+    @available(watchOS, unavailable)
+    @available(tvOS, unavailable)
+    @available(visionOS, unavailable)
+    @objc(presentMultiSeatInvitationSheetForPackage:fromWindow:completion:)
+    func presentMultiSeatInvitationSheet(
+        for package: Package,
+        from window: NSWindow
     ) async throws {
         fatalError("Not mocked")
     }
