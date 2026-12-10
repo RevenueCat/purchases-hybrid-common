@@ -7,6 +7,10 @@ import Foundation
 import RevenueCat
 import StoreKit
 
+#if canImport(UIKit)
+import UIKit
+#endif
+
 final class MockPurchases: PurchasesType {
 
     var cachedCustomerInfo: RevenueCat.CustomerInfo?
@@ -695,6 +699,26 @@ final class MockPurchases: PurchasesType {
 }
 
 extension MockPurchases {
+
+    #if (os(iOS) || targetEnvironment(macCatalyst)) && canImport(UIKit)
+    @available(iOS 27.3, *)
+    @objc(presentMultiSeatInvitationSheetForStoreProduct:fromViewController:completion:)
+    func presentMultiSeatInvitationSheet(
+        for storeProduct: StoreProduct,
+        from viewController: UIViewController
+    ) async throws {
+        fatalError("Not mocked")
+    }
+
+    @available(iOS 27.3, *)
+    @objc(presentMultiSeatInvitationSheetForPackage:fromViewController:completion:)
+    func presentMultiSeatInvitationSheet(
+        for package: Package,
+        from viewController: UIViewController
+    ) async throws {
+        fatalError("Not mocked")
+    }
+    #endif
 
     func checkTrialOrIntroDiscountEligibility(product: RevenueCat.StoreProduct, completion: @escaping (RevenueCat.IntroEligibilityStatus) -> Void) {
         fatalError("Not mocked")
