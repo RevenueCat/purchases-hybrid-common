@@ -1,7 +1,11 @@
 ## RevenueCat SDK
+### 🐞 Bugfixes
+* fix(android): release detached checkpoint error dialog factories via Cesar de la Vega (@vegaro)
 ### 📦 Dependency Updates
-* [AUTOMATIC] JS 1.80.0 => 1.81.0 via RevenueCat Git Bot (@RCGitBot)
-* [RENOVATE] Update dependency fastlane-plugin-revenuecat_internal to v0.5.0 via RevenueCat Git Bot (@RCGitBot)
+* [RENOVATE] Update dependency revenuecat to v6.5.0 via RevenueCat Git Bot (@RCGitBot)
+* [RENOVATE] Update dependency revenuecat to v6.4.1 via RevenueCat Git Bot (@RCGitBot)
 
 ### 🔄 Other Changes
-* ci: open hotfixes from the SDK folder via Álvaro Brey (@AlvaroBrey)
+* ci: attach a context to trigger-dependent-updates via Álvaro Brey (@AlvaroBrey)
+* ci: run update-error-codes from the SDK folder via Álvaro Brey (@AlvaroBrey)
+* [AUTOMATIC] Update generated error codes via RevenueCat Git Bot (@RCGitBot)
