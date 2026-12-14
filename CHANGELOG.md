@@ -1,3 +1,19 @@
+## 21.9.0
+## RevenueCat SDK
+### 📦 Dependency Updates
+* \[AUTOMATIC\] Android 11.9.0 =\> 11.10.0 JS 1.82.0 =\> 1.83.0 ([`0b8bac5`](https://github.com/RevenueCat/purchases-hybrid-common/commit/0b8bac5ae0ed96b24b9c5e5e0f1d27cc64594b09)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-hybrid-common_internal#145](https://github.com/RevenueCat/purchases-hybrid-common_internal/pull/145))
+* \[AUTOMATIC\] iOS 5.109.0 =\> 5.110.0 ([`5d89f00`](https://github.com/RevenueCat/purchases-hybrid-common/commit/5d89f00e8b8d579c6503242d4f7ba1b54656dd47)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-hybrid-common_internal#146](https://github.com/RevenueCat/purchases-hybrid-common_internal/pull/146))
+* \[RENOVATE\] Update dependency fastlane-plugin-revenuecat_internal to v0.8.0 ([`00e029a`](https://github.com/RevenueCat/purchases-hybrid-common/commit/00e029ae8b23793cdd920a8b8685692ba4fa20b7)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-hybrid-common_internal#143](https://github.com/RevenueCat/purchases-hybrid-common_internal/pull/143))
+* \[RENOVATE\] Update dependency revenuecat to v6.7.0 ([`32ab37e`](https://github.com/RevenueCat/purchases-hybrid-common/commit/32ab37ee5720587532c4a9e3b0855ddc2cdf0995)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-hybrid-common_internal#136](https://github.com/RevenueCat/purchases-hybrid-common_internal/pull/136))
+* \[RENOVATE\] Update dependency fastlane-plugin-revenuecat_internal to v0.7.0 ([`6b8cd25`](https://github.com/RevenueCat/purchases-hybrid-common/commit/6b8cd257cc59623e8f1c38c9990af2c57b783495)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-hybrid-common_internal#140](https://github.com/RevenueCat/purchases-hybrid-common_internal/pull/140))
+* \[AUTOMATIC\] iOS 5.108.1 =\> 5.109.0 Android 11.8.0 =\> 11.9.0 ([`034d037`](https://github.com/RevenueCat/purchases-hybrid-common/commit/034d037272de622b5d1cca80374bfb62b566a086)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-hybrid-common_internal#139](https://github.com/RevenueCat/purchases-hybrid-common_internal/pull/139))
+* \[AUTOMATIC\] iOS 5.108.0 =\> 5.108.1 JS 1.81.0 =\> 1.82.0 ([`9caaff7`](https://github.com/RevenueCat/purchases-hybrid-common/commit/9caaff79736cf23851b33cda8ef728ca738ba529)) via RevenueCat Git Bot (@RCGitBot) ([RevenueCat/purchases-hybrid-common_internal#137](https://github.com/RevenueCat/purchases-hybrid-common_internal/pull/137))
+
+### 🔄 Other Changes
+* ci: bump Capacitor's hybrid-common dependency in the monorepo ([`4c2497f`](https://github.com/RevenueCat/purchases-hybrid-common/commit/4c2497f876718244ae386021b59beefe855076f2)) via Antonio Pallares (@ajpallares) ([RevenueCat/purchases-hybrid-common_internal#113](https://github.com/RevenueCat/purchases-hybrid-common_internal/pull/113))
+* ci: bump Unity's hybrid-common dependency in the monorepo ([`83f99e0`](https://github.com/RevenueCat/purchases-hybrid-common/commit/83f99e01352e7a3a169839947044e9e8b9a86f6d)) via Antonio Pallares (@ajpallares) ([RevenueCat/purchases-hybrid-common_internal#112](https://github.com/RevenueCat/purchases-hybrid-common_internal/pull/112))
+* other(storekit): add appkit multisheet invite apis to mockpurchases ([`73a93d6`](https://github.com/RevenueCat/purchases-hybrid-common/commit/73a93d6f0d3d01b6569102a048e2db1fef6502fa)) via Will Taylor (@fire-at-will) ([RevenueCat/purchases-hybrid-common_internal#134](https://github.com/RevenueCat/purchases-hybrid-common_internal/pull/134))
+
 ## 21.8.0
 ## RevenueCat SDK
 ### 📦 Dependency Updates
