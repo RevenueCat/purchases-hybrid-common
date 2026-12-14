@@ -9,7 +9,7 @@ import com.revenuecat.purchases.PurchasesErrorCode
 import com.revenuecat.purchases.hybridcommon.mappers.map
 import com.revenuecat.purchases.hybridcommon.mappers.mapAsync
 import com.revenuecat.purchases.ui.revenuecatui.CustomVariableValue
-import com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI
+import com.revenuecat.purchases.ui.revenuecatui.ExperimentalPreviewRevenueCatUIPurchasesAPI
 import com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointFailureKind
 import com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams
 import com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointPassedCallback
@@ -29,7 +29,7 @@ import org.junit.Test
 
 private typealias OfferingMapCallback = (Map<String, Any?>) -> Unit
 
-@OptIn(InviteOnlyCheckpointsAPI::class, InternalRevenueCatAPI::class)
+@OptIn(ExperimentalPreviewRevenueCatUIPurchasesAPI::class, InternalRevenueCatAPI::class)
 class CheckpointPresenterHelpersTest {
     private val paywalls = CheckpointPaywallRegistry()
     private val errors = CheckpointErrorDialogRegistry()

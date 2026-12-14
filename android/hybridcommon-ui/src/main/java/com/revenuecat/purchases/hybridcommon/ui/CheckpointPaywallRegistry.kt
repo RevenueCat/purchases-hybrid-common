@@ -1,8 +1,8 @@
-@file:OptIn(InviteOnlyCheckpointsAPI::class)
+@file:OptIn(ExperimentalPreviewRevenueCatUIPurchasesAPI::class)
 
 package com.revenuecat.purchases.hybridcommon.ui
 
-import com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI
+import com.revenuecat.purchases.ui.revenuecatui.ExperimentalPreviewRevenueCatUIPurchasesAPI
 import com.revenuecat.purchases.ui.revenuecatui.checkpoints.PaywallPresenter.Completion
 
 internal val defaultCheckpointPaywallRegistry = CheckpointPaywallRegistry()

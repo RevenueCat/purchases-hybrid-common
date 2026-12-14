@@ -1,4 +1,4 @@
-@file:OptIn(InviteOnlyCheckpointsAPI::class, InternalRevenueCatAPI::class)
+@file:OptIn(ExperimentalPreviewRevenueCatUIPurchasesAPI::class, InternalRevenueCatAPI::class)
 @file:Suppress("TooManyFunctions")
 
 package com.revenuecat.purchases.hybridcommon.ui
@@ -8,7 +8,7 @@ import com.revenuecat.purchases.InternalRevenueCatAPI
 import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.hybridcommon.mappers.map
 import com.revenuecat.purchases.hybridcommon.mappers.mapAsync
-import com.revenuecat.purchases.ui.revenuecatui.InviteOnlyCheckpointsAPI
+import com.revenuecat.purchases.ui.revenuecatui.ExperimentalPreviewRevenueCatUIPurchasesAPI
 import com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointParams
 import com.revenuecat.purchases.ui.revenuecatui.checkpoints.CheckpointPassedCallback
 import com.revenuecat.purchases.ui.revenuecatui.checkpoints.ErrorDialogFactory
@@ -44,7 +44,7 @@ object CheckpointErrorCode {
 private const val TAG = "Purchases"
 
 /**
- * Experimental, invite-only. Registers a checkpoint hit; call on the main thread.
+ * Experimental. Registers a checkpoint hit; call on the main thread.
  * [presentationMode] accepts `MODAL_FULL_SCREEN` or `MODAL_SHEET`; other values use the default.
  * Supports independently optional app-owned paywall and error-dialog callbacks.
  * Use a unique [callId] for each invocation. When [useCustomPaywallPresenter] is true,
