@@ -1,3 +1,9 @@
+## 21.9.1
+### 🔄 Other Changes
+* ci(hybrid-common): develop, export and release hybrid-common from the monorepo via Álvaro Brey (@AlvaroBrey) ([RevenueCat/purchases#103](https://github.com/RevenueCat/purchases/pull/103))
+* ci: bump React Native's hybrid-common dependency in the monorepo ([`3f49d8d`](https://github.com/RevenueCat/purchases-hybrid-common/commit/3f49d8de969b151aee256e88e5250b922ad0cdb6)) via Antonio Pallares (@ajpallares) ([RevenueCat/purchases-hybrid-common_internal#111](https://github.com/RevenueCat/purchases-hybrid-common_internal/pull/111))
+* ci: bump Flutter's hybrid-common dependency in the monorepo ([`62afce7`](https://github.com/RevenueCat/purchases-hybrid-common/commit/62afce71e7aa1642e9b65f611d622d7d50e048d7)) via Antonio Pallares (@ajpallares) ([RevenueCat/purchases-hybrid-common_internal#110](https://github.com/RevenueCat/purchases-hybrid-common_internal/pull/110))
+
 ## 21.9.0
 ## RevenueCat SDK
 ### 📦 Dependency Updates
