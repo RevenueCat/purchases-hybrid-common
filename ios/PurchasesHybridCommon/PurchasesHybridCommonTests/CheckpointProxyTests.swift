@@ -10,7 +10,7 @@
 import XCTest
 @testable import PurchasesHybridCommonUI
 @_spi(Internal) @testable import RevenueCat
-@_spi(Internal) @_spi(InviteOnlyCheckpointsApi) @testable import RevenueCatUI
+@_spi(Internal) @_spi(Experimental) @testable import RevenueCatUI
 
 @MainActor
 @available(iOS 15.0, *)

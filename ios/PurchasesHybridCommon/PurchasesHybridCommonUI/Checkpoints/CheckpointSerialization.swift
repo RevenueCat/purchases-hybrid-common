@@ -10,7 +10,7 @@
 import Foundation
 import PurchasesHybridCommon
 @_spi(Internal) import RevenueCat
-@_spi(InviteOnlyCheckpointsApi) import RevenueCatUI
+@_spi(Experimental) import RevenueCatUI
 
 /// Dictionary form of `CheckpointResult`. Internal because the checkpoint types are SPI; bridges only ever see
 /// the dictionaries.

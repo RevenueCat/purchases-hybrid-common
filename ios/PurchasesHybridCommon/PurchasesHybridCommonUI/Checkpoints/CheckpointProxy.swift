@@ -10,7 +10,7 @@
 import Foundation
 import PurchasesHybridCommon
 import RevenueCat
-@_spi(Internal) @_spi(InviteOnlyCheckpointsApi) import RevenueCatUI
+@_spi(Internal) @_spi(Experimental) import RevenueCatUI
 
 @available(iOS 15.0, *)
 final class CheckpointCall {
@@ -21,7 +21,7 @@ final class CheckpointCall {
     }
 }
 
-/// Experimental, invite-only. Presents the dashboard-defined flow behind a checkpoint, if any.
+/// Experimental. Presents the dashboard-defined flow behind a checkpoint, if any.
 @objcMembers public final class CheckpointProxy: NSObject {
 
     /// `presentationMode` values accepted by `present`.
