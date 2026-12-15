@@ -731,27 +731,22 @@ def check_pods
       File.write(File.join(directory, "#{name}.podspec"), URI.open(url).read)
     end
 
-    Dir.chdir(get_root_folder) do
-      lint_podspec('PurchasesHybridCommon.podspec', "--external-podspecs=#{File.join(directory, 'RevenueCat.podspec')}")
-      lint_podspec(
-        'PurchasesHybridCommonUI.podspec',
-        '--include-podspecs=PurchasesHybridCommon.podspec',
-        "--external-podspecs=#{File.join(directory, '*.podspec')}"
-      )
-    end
+    pod_lib_lint(
+      verbose: true,
+      podspec: 'PurchasesHybridCommon.podspec',
+      external_podspecs: File.join(directory, 'RevenueCat.podspec'),
+      platforms: 'ios,osx,tvos,visionos',
+      fail_fast: true
+    )
+    pod_lib_lint(
+      verbose: true,
+      podspec: 'PurchasesHybridCommonUI.podspec',
+      include_podspecs: 'PurchasesHybridCommon.podspec',
+      external_podspecs: File.join(directory, '*.podspec'),
+      platforms: 'ios,osx,tvos,visionos',
+      fail_fast: true
+    )
   end
-end
-
-# Compilation cache keys include source paths, and `pod lib lint` otherwise validates in a new random folder each time.
-def lint_podspec(podspec, *options)
-  require 'digest'
-
-  validation_dir = File.join(Dir.tmpdir, "phc-pod-lint-#{Digest::SHA256.hexdigest(get_root_folder)[0, 12]}")
-  sh(
-    'bundle', 'exec', 'pod', 'lib', 'lint', podspec, *options,
-    '--verbose', '--fail-fast', '--platforms=ios,osx,tvos,visionos',
-    "--validation-dir=#{validation_dir}"
-  )
 end
 
 def is_snapshot_version?(version_name)
