@@ -2,7 +2,8 @@ source "https://rubygems.org"
 
 gem "fastlane"
 
-eval_gemfile("fastlane/Pluginfile")
+gem 'fastlane-plugin-versioning_android'
+gem "fastlane-plugin-revenuecat_internal", git: "https://github.com/RevenueCat/fastlane-plugin-revenuecat_internal", tag: "v0.8.0"
 
 gem "cocoapods", "~> 1.17"
 gem 'danger'
