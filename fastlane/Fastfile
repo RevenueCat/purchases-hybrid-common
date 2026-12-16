@@ -527,7 +527,7 @@ platform :ios do
       scan(
         workspace: File.join(directory, 'CocoaPodsInstallation.xcworkspace'),
         scheme: 'CocoaPodsInstallation',
-        destination: ENV.fetch('PHC_COCOAPODS_TEST_DESTINATION', 'platform=iOS Simulator,name=iPhone 17,OS=27.0'),
+        destination: ENV.fetch('PHC_COCOAPODS_TEST_DESTINATION', 'platform=iOS Simulator,name=iPhone 17,OS=27.3'),
         derived_data_path: File.join(directory, 'build'),
         output_directory: File.join(directory, 'test_output'),
         # Match the smoke app's minimum when building pods on newer Xcode SDKs.
