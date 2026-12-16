@@ -4,7 +4,7 @@
 //
 
 import Foundation
-import RevenueCat
+@_spi(Experimental) import RevenueCat
 import StoreKit
 
 #if canImport(UIKit)
@@ -702,7 +702,43 @@ final class MockPurchases: PurchasesType {
 
 extension MockPurchases {
 
+    #if os(iOS) || os(macOS)
+    @available(iOS 27.3, macOS 27.3, *)
+    @objc(multiSeatDataSharingConsentEligibilityForStoreProduct:completion:)
+    func multiSeatDataSharingConsentEligibility(
+        for storeProduct: StoreProduct
+    ) async throws -> MultiSeatDataSharingConsentEligibility {
+        fatalError("Not mocked")
+    }
+
+    @available(iOS 27.3, macOS 27.3, *)
+    @objc(multiSeatDataSharingConsentEligibilityForPackage:completion:)
+    func multiSeatDataSharingConsentEligibility(
+        for package: Package
+    ) async throws -> MultiSeatDataSharingConsentEligibility {
+        fatalError("Not mocked")
+    }
+    #endif
+
     #if (os(iOS) || targetEnvironment(macCatalyst)) && canImport(UIKit)
+    @available(iOS 27.3, *)
+    @objc(presentMultiSeatDataSharingConsentSheetForStoreProduct:fromViewController:completion:)
+    func presentMultiSeatDataSharingConsentSheet(
+        for storeProduct: StoreProduct,
+        from viewController: UIViewController
+    ) async throws {
+        fatalError("Not mocked")
+    }
+
+    @available(iOS 27.3, *)
+    @objc(presentMultiSeatDataSharingConsentSheetForPackage:fromViewController:completion:)
+    func presentMultiSeatDataSharingConsentSheet(
+        for package: Package,
+        from viewController: UIViewController
+    ) async throws {
+        fatalError("Not mocked")
+    }
+
     @available(iOS 27.3, *)
     @objc(presentMultiSeatInvitationSheetForStoreProduct:fromViewController:completion:)
     func presentMultiSeatInvitationSheet(
