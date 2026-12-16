@@ -9,5 +9,5 @@
 import Foundation
 
 internal struct Constants {
-    static let hybridCommonVersion = "21.9.1"
+    static let hybridCommonVersion = "21.10.0"
 }
