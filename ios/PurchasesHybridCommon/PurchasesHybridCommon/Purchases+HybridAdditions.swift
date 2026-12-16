@@ -21,11 +21,13 @@ import Foundation
     /// - Parameter automaticDeviceIdentifierCollectionEnabled: Deprecated. `nil` keeps the SDK default.
     /// - Parameter deviceIdentifierCollectionMode: `AUTOMATIC`, `FUNCTIONAL` or `MANUAL_ONLY`. `nil` keeps the SDK
     /// default. Takes precedence over `automaticDeviceIdentifierCollectionEnabled`.
+    /// - Parameter adTrackingEnabled: Initial setting for recording new events reported through RevenueCat's
+    /// ad tracking APIs. `nil` uses the native default.
     @objc(configureWithAPIKey:appUserID:purchasesAreCompletedBy:userDefaultsSuiteName:platformFlavor:
             platformFlavorVersion:storeKitVersion:dangerousSettings:shouldShowInAppMessagesAutomatically:
             verificationMode:diagnosticsEnabled:automaticDeviceIdentifierCollectionEnabled:preferredLocale:
             useExternalPurchaseCustomLinks:enableExternalPurchasesInSimulator:iamEnabled:keychainAccessGroup:
-            deviceIdentifierCollectionMode:)
+            deviceIdentifierCollectionMode:adTrackingEnabled:)
     static func configure(apiKey: String,
                           appUserID: String?,
                           purchasesAreCompletedBy: String?,
@@ -43,7 +45,8 @@ import Foundation
                           enableExternalPurchasesInSimulator: Bool,
                           iamEnabled: Bool,
                           keychainAccessGroup: String?,
-                          deviceIdentifierCollectionMode: String?) -> Purchases {
+                          deviceIdentifierCollectionMode: String?,
+                          adTrackingEnabled: NSNumber?) -> Purchases {
         var userDefaults: UserDefaults?
         if let userDefaultsSuiteName = userDefaultsSuiteName {
             userDefaults = UserDefaults(suiteName: userDefaultsSuiteName)
@@ -84,6 +87,9 @@ import Foundation
 
         if #available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *) {
             configurationBuilder = configurationBuilder.with(diagnosticsEnabled: diagnosticsEnabled)
+            if let adTrackingEnabled {
+                configurationBuilder = configurationBuilder.with(adTrackingEnabled: adTrackingEnabled.boolValue)
+            }
         }
 
         if let automaticDeviceIdentifierCollectionEnabled {
@@ -131,6 +137,51 @@ import Foundation
         CommonFunctionality.sharedInstance = purchases
 
         return purchases
+    }
+
+    @available(*, deprecated, message: "Use the configure overload with adTrackingEnabled. Pass nil for the default.")
+    @objc(configureWithAPIKey:appUserID:purchasesAreCompletedBy:userDefaultsSuiteName:platformFlavor:
+            platformFlavorVersion:storeKitVersion:dangerousSettings:shouldShowInAppMessagesAutomatically:
+            verificationMode:diagnosticsEnabled:automaticDeviceIdentifierCollectionEnabled:preferredLocale:
+            useExternalPurchaseCustomLinks:enableExternalPurchasesInSimulator:iamEnabled:keychainAccessGroup:
+            deviceIdentifierCollectionMode:)
+    static func configure(apiKey: String,
+                          appUserID: String?,
+                          purchasesAreCompletedBy: String?,
+                          userDefaultsSuiteName: String?,
+                          platformFlavor: String?,
+                          platformFlavorVersion: String?,
+                          storeKitVersion: String = "DEFAULT",
+                          dangerousSettings: DangerousSettings?,
+                          shouldShowInAppMessagesAutomatically: Bool = true,
+                          verificationMode: String?,
+                          diagnosticsEnabled: Bool = false,
+                          automaticDeviceIdentifierCollectionEnabled: NSNumber?,
+                          preferredLocale: String? = nil,
+                          useExternalPurchaseCustomLinks: Bool,
+                          enableExternalPurchasesInSimulator: Bool,
+                          iamEnabled: Bool,
+                          keychainAccessGroup: String?,
+                          deviceIdentifierCollectionMode: String?) -> Purchases {
+        return configure(apiKey: apiKey,
+                         appUserID: appUserID,
+                         purchasesAreCompletedBy: purchasesAreCompletedBy,
+                         userDefaultsSuiteName: userDefaultsSuiteName,
+                         platformFlavor: platformFlavor,
+                         platformFlavorVersion: platformFlavorVersion,
+                         storeKitVersion: storeKitVersion,
+                         dangerousSettings: dangerousSettings,
+                         shouldShowInAppMessagesAutomatically: shouldShowInAppMessagesAutomatically,
+                         verificationMode: verificationMode,
+                         diagnosticsEnabled: diagnosticsEnabled,
+                         automaticDeviceIdentifierCollectionEnabled: automaticDeviceIdentifierCollectionEnabled,
+                         preferredLocale: preferredLocale,
+                         useExternalPurchaseCustomLinks: useExternalPurchaseCustomLinks,
+                         enableExternalPurchasesInSimulator: enableExternalPurchasesInSimulator,
+                         iamEnabled: iamEnabled,
+                         keychainAccessGroup: keychainAccessGroup,
+                         deviceIdentifierCollectionMode: deviceIdentifierCollectionMode,
+                         adTrackingEnabled: nil)
     }
 
     @available(*, deprecated, message: "Use the full configure method instead")

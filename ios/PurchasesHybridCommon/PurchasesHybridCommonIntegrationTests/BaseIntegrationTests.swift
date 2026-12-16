@@ -145,7 +145,8 @@ private extension BaseIntegrationTests {
             enableExternalPurchasesInSimulator: true,
             iamEnabled: false,
             keychainAccessGroup: nil,
-            deviceIdentifierCollectionMode: "AUTOMATIC"
+            deviceIdentifierCollectionMode: "AUTOMATIC",
+            adTrackingEnabled: nil
         )
         Purchases.logLevel = .debug
     }

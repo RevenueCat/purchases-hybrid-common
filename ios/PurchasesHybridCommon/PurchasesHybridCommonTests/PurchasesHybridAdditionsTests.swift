@@ -284,7 +284,8 @@ class PurchasesHybridAdditionsTests: QuickSpec {
                                                             iamEnabled: false,
                                                             keychainAccessGroup: nil,
                                                             deviceIdentifierCollectionMode:
-                                                                deviceIdentifierCollectionMode)
+                                                                deviceIdentifierCollectionMode,
+                                                            adTrackingEnabled: nil)
                         purchases.attribution.setAdjustID("adjust-id")
                         return Set(purchases.attribution.unsyncedAttributesByKey(appUserID: purchases.appUserID).keys)
                     }
@@ -339,6 +340,41 @@ class PurchasesHybridAdditionsTests: QuickSpec {
                         expect(keys.intersection(deviceIdentifierKeys)).to(beEmpty())
                     }
                 }
+
+        if #available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *) {
+            context("ad tracking") {
+                func configure(adTrackingEnabled: NSNumber?) -> Purchases {
+                    return Purchases.configure(apiKey: "api key",
+                                               appUserID: nil,
+                                               purchasesAreCompletedBy: nil,
+                                               userDefaultsSuiteName: nil,
+                                               platformFlavor: nil,
+                                               platformFlavorVersion: nil,
+                                               dangerousSettings: nil,
+                                               verificationMode: nil,
+                                               automaticDeviceIdentifierCollectionEnabled: nil,
+                                               useExternalPurchaseCustomLinks: false,
+                                               enableExternalPurchasesInSimulator: false,
+                                               iamEnabled: false,
+                                               keychainAccessGroup: nil,
+                                               deviceIdentifierCollectionMode: nil,
+                                               adTrackingEnabled: adTrackingEnabled)
+                }
+
+                it("uses the native default for an omitted setting") {
+                    let purchases = configure(adTrackingEnabled: nil)
+                    expect(purchases.adTracker.isEnabled).to(beTrue())
+                }
+
+                it("configures the initial value and forwards runtime changes to the native tracker") {
+                    let purchases = configure(adTrackingEnabled: NSNumber(value: false))
+                    expect(CommonFunctionality.adTrackingEnabled).to(beFalse())
+
+                    CommonFunctionality.adTrackingEnabled = true
+                    expect(purchases.adTracker.isEnabled).to(beTrue())
+                }
+            }
+        }
 
         context("configure with useExternalPurchaseCustomLinks") {
                     it("true") {

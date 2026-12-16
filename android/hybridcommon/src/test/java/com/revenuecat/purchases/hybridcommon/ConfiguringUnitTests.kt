@@ -6,24 +6,29 @@ import com.revenuecat.purchases.DangerousSettings
 import com.revenuecat.purchases.DeviceIdentifierCollectionMode
 import com.revenuecat.purchases.EntitlementVerificationMode
 import com.revenuecat.purchases.ExperimentalPreviewRevenueCatPurchasesAPI
+import com.revenuecat.purchases.InternalRevenueCatAPI
 import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.PurchasesAreCompletedBy
 import com.revenuecat.purchases.PurchasesConfiguration
 import com.revenuecat.purchases.Store
+import com.revenuecat.purchases.ads.events.AdTracker
 import com.revenuecat.purchases.common.PlatformInfo
 import com.revenuecat.purchases.galaxy.GalaxyBillingMode
 import io.mockk.CapturingSlot
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkObject
+import io.mockk.runs
 import io.mockk.slot
+import io.mockk.verify
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalPreviewRevenueCatPurchasesAPI::class)
+@OptIn(ExperimentalPreviewRevenueCatPurchasesAPI::class, InternalRevenueCatAPI::class)
 internal class ConfiguringUnitTests {
     private val mockPurchases = mockk<Purchases>()
     private val mockContext = mockk<Context>(relaxed = true)
@@ -43,6 +48,43 @@ internal class ConfiguringUnitTests {
         } returns mockPurchases
 
         mockLogs()
+    }
+
+    @Test
+    fun `configure forwards disabled ad tracking before SDK setup`() {
+        configure(
+            context = mockContext,
+            apiKey = "api_key",
+            appUserID = null,
+            platformInfo = expectedPlatformInfo,
+            adTrackingEnabled = false,
+        )
+        assertFalse(purchasesConfigurationSlot.captured.initialAdTrackingEnabled)
+    }
+
+    @Test
+    fun `configure without ad tracking setting uses the Android SDK default`() {
+        configure(
+            context = mockContext,
+            apiKey = "api_key",
+            appUserID = null,
+            platformInfo = expectedPlatformInfo,
+        )
+        assertTrue(purchasesConfigurationSlot.captured.initialAdTrackingEnabled)
+    }
+
+    @Test
+    fun `runtime ad tracking setting reads and writes the native tracker`() {
+        val tracker = mockk<AdTracker>()
+        every { Purchases.sharedInstance } returns mockPurchases
+        every { mockPurchases.adTracker } returns tracker
+        every { tracker.isEnabled } returns false
+        every { tracker.isEnabled = true } just runs
+
+        assertFalse(isAdTrackingEnabled)
+        isAdTrackingEnabled = true
+
+        verify(exactly = 1) { tracker.isEnabled = true }
     }
 
     @Test

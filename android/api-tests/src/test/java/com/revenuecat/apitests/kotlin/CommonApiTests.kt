@@ -26,6 +26,7 @@ import com.revenuecat.purchases.hybridcommon.getStorefront
 import com.revenuecat.purchases.hybridcommon.getVirtualCurrencies
 import com.revenuecat.purchases.hybridcommon.invalidateCustomerInfoCache
 import com.revenuecat.purchases.hybridcommon.invalidateVirtualCurrenciesCache
+import com.revenuecat.purchases.hybridcommon.isAdTrackingEnabled
 import com.revenuecat.purchases.hybridcommon.isAnonymous
 import com.revenuecat.purchases.hybridcommon.logIn
 import com.revenuecat.purchases.hybridcommon.logOut
@@ -518,6 +519,12 @@ private class CommonApiTests {
             platformInfo = platformInfo,
             deviceIdentifierCollectionMode = deviceIdentifierCollectionMode,
         )
+    }
+
+    fun checkConfigureWithAdTracking(context: Context, apiKey: String, platformInfo: PlatformInfo) {
+        configure(context, apiKey, appUserID = null, platformInfo = platformInfo, adTrackingEnabled = false)
+        val enabled: Boolean = isAdTrackingEnabled
+        isAdTrackingEnabled = enabled
     }
 
     fun checkGetPromotionalOffer() {

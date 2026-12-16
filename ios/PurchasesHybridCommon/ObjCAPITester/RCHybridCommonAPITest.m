@@ -281,6 +281,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)testAdTrackingAPIs {
     // Test Ad Tracking APIs
     if (@available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *)) {
+        BOOL adTrackingEnabled = [RCCommonFunctionality adTrackingEnabled];
+        [RCCommonFunctionality setAdTrackingEnabled:adTrackingEnabled];
         NSDictionary *adData = @{
             @"networkName": @"AdMob",
             @"mediatorName": @"admob",

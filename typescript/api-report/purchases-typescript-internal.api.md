@@ -503,6 +503,7 @@ export type PurchasesAreCompletedByMyApp = {
 
 // @public
 export interface PurchasesConfiguration {
+    adTrackingEnabled?: boolean;
     apiKey: string;
     appUserID?: string | null;
     // @deprecated

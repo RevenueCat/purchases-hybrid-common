@@ -80,6 +80,14 @@ export interface PurchasesConfiguration {
   diagnosticsEnabled?: boolean;
 
   /**
+   * Initial setting for recording new ad events reported through RevenueCat's ad tracking APIs,
+   * either directly or through a RevenueCat ad integration. Defaults to `true`.
+   * Pass the app's current choice on each launch.
+   * Available on Android and on iOS 15 or later.
+   */
+  adTrackingEnabled?: boolean;
+
+  /**
    * Enable this setting to allow the collection of identifiers when setting the identifier for an
    * attribution network. For example, when calling `Purchases.setAdjustID` or `Purchases.setAppsflyerID`,
    * the SDK would collect some device identifiers, if available, and send them

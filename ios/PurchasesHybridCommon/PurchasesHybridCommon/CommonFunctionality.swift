@@ -814,6 +814,13 @@ private extension CommonFunctionality {
 
 @objc public extension CommonFunctionality {
 
+    /// Whether the configured SDK instance records new events reported through RevenueCat's ad tracking APIs.
+    @available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *)
+    @objc static var adTrackingEnabled: Bool {
+        get { Purchases.shared.adTracker.isEnabled }
+        set { Purchases.shared.adTracker.isEnabled = newValue }
+    }
+
     @available(iOS 15.0, tvOS 15.0, macOS 12.0, watchOS 8.0, *)
     @objc static func trackAdDisplayed(_ adData: [String: Any]) {
         guard let mediatorNameString = adData["mediatorName"] as? String,

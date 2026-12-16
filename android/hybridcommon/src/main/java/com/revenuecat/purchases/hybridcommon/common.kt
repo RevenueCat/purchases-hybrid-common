@@ -994,6 +994,8 @@ fun showInAppMessagesIfNeeded(activity: Activity?, inAppMessageTypes: List<InApp
 
 /**
  * @param iamEnabled Experimental. Prefer token-based (IAM) user sessions. Disabled by default.
+ * @param adTrackingEnabled Initial setting for recording new events reported through RevenueCat's ad tracking APIs.
+ *   `null` uses the native default.
  */
 @OptIn(ExperimentalPreviewRevenueCatPurchasesAPI::class, InternalRevenueCatAPI::class)
 @Suppress("LongParameterList")
@@ -1015,6 +1017,7 @@ fun configure(
     galaxyBillingMode: String? = null,
     iamEnabled: Boolean? = null,
     deviceIdentifierCollectionMode: String? = null,
+    adTrackingEnabled: Boolean? = null,
 ) {
     Purchases.platformInfo = platformInfo
 
@@ -1040,6 +1043,7 @@ fun configure(
             preferredLocale?.let { preferredUILocaleOverride(it) }
             configureGalaxyBillingModeIfNeeded(store, galaxyBillingMode)
             iamEnabled?.let { iamEnabled(it) }
+            adTrackingEnabled?.let { adTrackingEnabled(it) }
         }.also { Purchases.configure(it.build()) }
 }
 
@@ -1235,6 +1239,13 @@ internal fun Map<String, Any?>.adCaptureMethod(): AdCaptureMethod {
         AdCaptureMethod.MANUAL
     }
 }
+
+/** Whether the configured SDK instance records new events reported through RevenueCat's ad tracking APIs. */
+var isAdTrackingEnabled: Boolean
+    get() = Purchases.sharedInstance.adTracker.isEnabled
+    set(enabled) {
+        Purchases.sharedInstance.adTracker.isEnabled = enabled
+    }
 
 @OptIn(InternalRevenueCatAPI::class)
 @Suppress("ComplexCondition")

@@ -68,6 +68,25 @@ NS_ASSUME_NONNULL_BEGIN
                                                                                            iamEnabled:YES
                                                                                   keychainAccessGroup:nil
                                                                        deviceIdentifierCollectionMode:@"MANUAL_ONLY"];
+    RCPurchases *purchasesWithAdTracking __unused = [RCPurchases configureWithAPIKey:@""
+                                                                           appUserID:nil
+                                                             purchasesAreCompletedBy:nil
+                                                               userDefaultsSuiteName:nil
+                                                                      platformFlavor:nil
+                                                               platformFlavorVersion:nil
+                                                                     storeKitVersion:@"DEFAULT"
+                                                                   dangerousSettings:nil
+                                                shouldShowInAppMessagesAutomatically:YES
+                                                                    verificationMode:nil
+                                                                  diagnosticsEnabled:NO
+                                          automaticDeviceIdentifierCollectionEnabled:nil
+                                                                     preferredLocale:nil
+                                                      useExternalPurchaseCustomLinks:NO
+                                                  enableExternalPurchasesInSimulator:NO
+                                                                          iamEnabled:NO
+                                                                 keychainAccessGroup:nil
+                                                      deviceIdentifierCollectionMode:nil
+                                                                   adTrackingEnabled:@NO];
     RCPurchases *purchasesWithPreferredLocale __unused = [RCPurchases configureWithAPIKey:@""
                                                              appUserID:@""
                                                purchasesAreCompletedBy:RCPurchasesAreCompletedByRevenueCat

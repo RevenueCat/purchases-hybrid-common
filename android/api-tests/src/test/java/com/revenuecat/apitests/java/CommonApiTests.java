@@ -458,6 +458,26 @@ class CommonApiTests {
                 galaxyBillingMode,
                 iamEnabled,
                 deviceIdentifierCollectionMode);
+        CommonKt.configure(
+                context,
+                apiKey,
+                appUserId,
+                purchasesAreCompletedBy,
+                platformInfo,
+                store,
+                dangerousSettings,
+                shouldShowInAppMessagesAutomatically,
+                verificationMode,
+                pendingTransactionsForPrepaidPlansEnabled,
+                diagnosticsEnabled,
+                automaticDeviceIdentifierCollectionEnabled,
+                preferredLocale,
+                galaxyBillingMode,
+                iamEnabled,
+                deviceIdentifierCollectionMode,
+                false);
+        boolean adTrackingEnabled = CommonKt.isAdTrackingEnabled();
+        CommonKt.setAdTrackingEnabled(adTrackingEnabled);
     }
 
     private void checkGetPromotionalOffer() {
