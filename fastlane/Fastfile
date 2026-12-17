@@ -212,7 +212,7 @@ lane :open_pr_upgrading_dependencies do |options|
       message_js = "JS #{current_js_version} => #{new_js_version} "
     end
 
-    branch = "update#{branch_ios}#{branch_android}#{branch_js}"
+    branch = "update-hybrid-common-dependencies#{branch_ios}#{branch_android}#{branch_js}"
 
     sh("git stash")
     sh("git checkout -b #{branch} origin/main")
