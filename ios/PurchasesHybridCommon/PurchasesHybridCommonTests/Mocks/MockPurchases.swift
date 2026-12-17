@@ -764,6 +764,32 @@ extension MockPurchases {
     @available(watchOS, unavailable)
     @available(tvOS, unavailable)
     @available(visionOS, unavailable)
+    @objc(presentMultiSeatDataSharingConsentSheetForStoreProduct:fromWindow:completion:)
+    func presentMultiSeatDataSharingConsentSheet(
+        for storeProduct: StoreProduct,
+        from window: NSWindow
+    ) async throws {
+        fatalError("Not mocked")
+    }
+
+    @available(macOS 27.3, *)
+    @available(iOS, unavailable)
+    @available(watchOS, unavailable)
+    @available(tvOS, unavailable)
+    @available(visionOS, unavailable)
+    @objc(presentMultiSeatDataSharingConsentSheetForPackage:fromWindow:completion:)
+    func presentMultiSeatDataSharingConsentSheet(
+        for package: Package,
+        from window: NSWindow
+    ) async throws {
+        fatalError("Not mocked")
+    }
+
+    @available(macOS 27.3, *)
+    @available(iOS, unavailable)
+    @available(watchOS, unavailable)
+    @available(tvOS, unavailable)
+    @available(visionOS, unavailable)
     @objc(presentMultiSeatInvitationSheetForStoreProduct:fromWindow:completion:)
     func presentMultiSeatInvitationSheet(
         for storeProduct: StoreProduct,
