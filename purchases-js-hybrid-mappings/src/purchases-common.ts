@@ -127,7 +127,7 @@ export class PurchasesCommon {
     return Purchases.isConfigured();
   }
 
-  static setProxyUrl(proxyUrl: string): void {
+  static setProxyUrl(proxyUrl: string | null): void {
     if (PurchasesCommon.proxyUrl !== proxyUrl) {
       PurchasesCommon.proxyUrl = proxyUrl;
     }

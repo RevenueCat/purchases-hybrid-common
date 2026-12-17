@@ -81,7 +81,7 @@ export class PurchasesCommon {
     // (undocumented)
     setPhoneNumber(phoneNumber: string | null): Promise<void>;
     // (undocumented)
-    static setProxyUrl(proxyUrl: string): void;
+    static setProxyUrl(proxyUrl: string | null): void;
 }
 
 // (No @packageDocumentation comment for this package)

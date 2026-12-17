@@ -311,6 +311,38 @@ describe('PurchasesCommon', () => {
 
       expect(Purchases.configure).toHaveBeenCalledWith(expectedConfig);
     });
+
+    describe('with a proxy URL', () => {
+      const configuration = {
+        apiKey: 'test_api_key',
+        appUserId: 'test_user_id',
+        flavor: 'test_flavor',
+        flavorVersion: '1.0.0',
+      };
+
+      afterEach(() => {
+        PurchasesCommon.setProxyUrl(null);
+      });
+
+      it('should configure with the proxy URL', () => {
+        PurchasesCommon.setProxyUrl('https://proxy.example.com');
+
+        PurchasesCommon.configure(configuration);
+
+        expect(Purchases.configure).toHaveBeenCalledWith(
+          expect.objectContaining({ httpConfig: { proxyURL: 'https://proxy.example.com' } }),
+        );
+      });
+
+      it('should configure without a proxy after it is cleared with null', () => {
+        PurchasesCommon.setProxyUrl('https://proxy.example.com');
+        PurchasesCommon.setProxyUrl(null);
+
+        PurchasesCommon.configure(configuration);
+
+        expect(Purchases.configure).toHaveBeenCalledWith(expect.objectContaining({ httpConfig: undefined }));
+      });
+    });
   });
 
   describe('setAttributes', () => {
