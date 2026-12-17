@@ -195,7 +195,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare interface GetOfferingsParams "
+              "text": "interface GetOfferingsParams "
             }
           ],
           "fileUrlPath": "dist/index.d.ts",
@@ -240,7 +240,7 @@
           "excerptTokens": [
             {
               "kind": "Content",
-              "text": "export declare class PurchasesCommon "
+              "text": "declare class PurchasesCommon "
             }
           ],
           "fileUrlPath": "dist/index.d.ts",
@@ -970,7 +970,7 @@
                 },
                 {
                   "kind": "Content",
-                  "text": "<string, unknown>;\n        currency?: string;\n        optionIdentifier?: string;\n        customerEmail?: string;\n        selectedLocale?: string;\n        defaultLocale?: string;\n    }"
+                  "text": "<string, unknown>;\n        currency?: string;\n        optionIdentifier?: string;\n        customerEmail?: string;\n        selectedLocale?: string;\n        defaultLocale?: string;\n        productChangeInfo?: {\n            subscriptionId?: string;\n            productIdentifier?: string;\n            subscriberToken?: string;\n        } | null;\n    }"
                 },
                 {
                   "kind": "Content",
