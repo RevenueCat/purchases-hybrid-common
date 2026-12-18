@@ -17,6 +17,7 @@ rootProject.name = "purchases-hybrid-common"
 include(":api-tests")
 include(":hybridcommon")
 include(":hybridcommon-ui")
+include(":hybridcommon-store-amazon")
 include(":hybridcommon-store-galaxy")
 
 // Run enableLocalBuild task to enable building purchases-android from your local copy

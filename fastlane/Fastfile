@@ -424,6 +424,7 @@ lane :wait_for_android_artifacts_on_maven_central do
     artifact_ids: [
       'purchases-hybrid-common',
       'purchases-hybrid-common-ui',
+      'purchases-hybrid-common-store-amazon',
       'purchases-hybrid-common-store-galaxy'
     ],
     version: current_version_number,
