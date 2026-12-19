@@ -23,6 +23,7 @@ import { mapPurchasesError } from './mappers/purchases_error_mapper';
 import { mapPurchaseResult } from './mappers/purchase_result_mapper';
 import { mapLogLevel } from './mappers/log_level_mapper';
 import { mapVirtualCurrencies } from './mappers/virtual_currencies_mapper';
+import { normalizeWebProductChangeInfo, type WebProductChangeInfo } from './web-product-change';
 
 /** Parameters for fetching offerings. */
 export interface GetOfferingsParams {
@@ -238,11 +239,21 @@ export class PurchasesCommon {
     customerEmail?: string;
     selectedLocale?: string;
     defaultLocale?: string;
+    productChangeInfo?: {
+      subscriptionId?: string;
+      productIdentifier?: string;
+      subscriberToken?: string;
+    } | null;
   }): Promise<Record<string, unknown>> {
     try {
+      const productChangeInfo = this.webProductChangeForPurchase(purchaseParams.productChangeInfo);
       const nativePurchaseParams: PurchaseParams =
         await this.createNativePurchaseParams(purchaseParams);
-      const purchaseResult: PurchaseResult = await this.purchases.purchase(nativePurchaseParams);
+      const purchaseResult: PurchaseResult = await this.purchases.purchase(
+        productChangeInfo
+          ? Object.assign(nativePurchaseParams, { productChangeInfo })
+          : nativePurchaseParams,
+      );
       return mapPurchaseResult(purchaseResult);
     } catch (error) {
       this.handleError(error);
@@ -534,6 +545,42 @@ export class PurchasesCommon {
     } catch (error) {
       this.handleError(error);
     }
+  }
+
+  private webProductChangeForPurchase(value: unknown): WebProductChangeInfo | undefined {
+    if (value == null) {
+      return undefined;
+    }
+    const productChangeInfo = normalizeWebProductChangeInfo(value);
+    if (!productChangeInfo) {
+      this.handleError(
+        new PurchasesError(
+          ErrorCode.PurchaseInvalidError,
+          'productChangeInfo needs a subscriptionId, productIdentifier, or subscriberToken.',
+        ),
+      );
+    }
+    if (!this.installedPurchasesJsSupportsProductChange()) {
+      this.handleError(
+        new PurchasesError(
+          ErrorCode.ConfigurationError,
+          'This version of purchases-js cannot change an existing subscription, so the purchase was not started.',
+        ),
+      );
+    }
+    return productChangeInfo;
+  }
+
+  /**
+   * Product changes shipped in purchases-js 1.51.1. The published PurchaseParams
+   * type still omits the field, so the mappings look for the runtime method
+   * that applies it instead of trusting the .d.ts.
+   */
+  private installedPurchasesJsSupportsProductChange(): boolean {
+    const purchasesPrototype = Purchases.prototype as unknown as {
+      resolveProductChange?: unknown;
+    };
+    return typeof purchasesPrototype.resolveProductChange === 'function';
   }
 
   private async createNativePurchaseParams(purchaseParams: {
