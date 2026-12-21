@@ -213,9 +213,15 @@ export class PurchasesCommon {
 
   public async logOut(): Promise<Record<string, unknown>> {
     try {
-      const customerInfo = await this.purchases.changeUser(
-        Purchases.generateRevenueCatAnonymousAppUserId(),
-      );
+      const appUserId = Purchases.generateRevenueCatAnonymousAppUserId();
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(PurchasesCommon.APP_USER_ID_STORAGE_KEY, appUserId);
+        }
+      } catch (error) {
+        Logger.warn(`Could not persist the anonymous user ID on logOut: ${error}`);
+      }
+      const customerInfo = await this.purchases.changeUser(appUserId);
       return mapCustomerInfo(customerInfo);
     } catch (error) {
       this.handleError(error);

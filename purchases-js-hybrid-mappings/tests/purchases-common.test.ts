@@ -345,6 +345,58 @@ describe('PurchasesCommon', () => {
     });
   });
 
+  describe('logOut', () => {
+    it('should store the new anonymous userId so a later configure does not restore the previous user', async () => {
+      const storage = new Map<string, string>();
+      mockLocalStorage.getItem.mockImplementation((key: string) => storage.get(key) ?? null);
+      mockLocalStorage.setItem.mockImplementation((key: string, value: string) => {
+        storage.set(key, value);
+      });
+      mockPurchasesInstance.changeUser.mockResolvedValue(customerInfo);
+
+      purchasesCommon = PurchasesCommon.configure({
+        apiKey: 'test_api_key',
+        appUserId: 'logged_in_user_id',
+        flavor: 'test_flavor',
+        flavorVersion: '1.0.0',
+      });
+      await purchasesCommon.logOut();
+
+      expect(mockPurchasesInstance.changeUser).toHaveBeenCalledWith('anonymous_id');
+      expect(storage.get('revenuecat_user_id')).toBe('anonymous_id');
+
+      PurchasesCommon.configure({
+        apiKey: 'test_api_key',
+        appUserId: undefined,
+        flavor: 'test_flavor',
+        flavorVersion: '1.0.0',
+      });
+
+      expect(Purchases.configure).toHaveBeenLastCalledWith({
+        apiKey: 'test_api_key',
+        appUserId: 'anonymous_id',
+        httpConfig: undefined,
+      });
+    });
+
+    it('should still switch the user when the anonymous userId cannot be stored', async () => {
+      mockPurchasesInstance.changeUser.mockResolvedValue(customerInfo);
+      purchasesCommon = PurchasesCommon.configure({
+        apiKey: 'test_api_key',
+        appUserId: 'logged_in_user_id',
+        flavor: 'test_flavor',
+        flavorVersion: '1.0.0',
+      });
+      mockLocalStorage.setItem.mockImplementationOnce(() => {
+        throw new Error('QuotaExceededError');
+      });
+
+      await expect(purchasesCommon.logOut()).resolves.toBeDefined();
+
+      expect(mockPurchasesInstance.changeUser).toHaveBeenCalledWith('anonymous_id');
+    });
+  });
+
   describe('setAttributes', () => {
     beforeEach(() => {
       purchasesCommon = PurchasesCommon.configure({
