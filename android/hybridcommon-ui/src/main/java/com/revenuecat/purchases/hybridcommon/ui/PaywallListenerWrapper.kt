@@ -6,6 +6,7 @@ import com.revenuecat.purchases.Package
 import com.revenuecat.purchases.PurchasesError
 import com.revenuecat.purchases.hybridcommon.mappers.map
 import com.revenuecat.purchases.models.StoreTransaction
+import com.revenuecat.purchases.ui.revenuecatui.FlowEvent
 import com.revenuecat.purchases.ui.revenuecatui.PaywallInteractionEvent
 import com.revenuecat.purchases.ui.revenuecatui.PaywallListener
 import com.revenuecat.purchases.ui.revenuecatui.utils.Resumable
@@ -61,6 +62,12 @@ abstract class PaywallListenerWrapper : PaywallListener {
     override fun onInteraction(event: PaywallInteractionEvent) {
         this.onInteraction(event.rawProperties)
     }
+
+    override fun onFlowEvent(event: FlowEvent) {
+        onFlowEvent(event.rawProperties)
+    }
+
+    open fun onFlowEvent(event: Map<String, Any>) = Unit
 
     abstract fun onPurchaseStarted(rcPackage: Map<String, Any?>)
     abstract fun onPurchaseCompleted(customerInfo: Map<String, Any?>, storeTransaction: Map<String, Any?>)

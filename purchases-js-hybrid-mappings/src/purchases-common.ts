@@ -1,5 +1,6 @@
 import {
   ErrorCode,
+  FlowEvent,
   HttpConfig,
   LogLevel,
   Offering,
@@ -299,6 +300,7 @@ export class PurchasesCommon {
     presentedOfferingContext?: Record<string, unknown>;
     customerEmail?: string;
     onInteraction?: (event: PaywallInteractionEvent) => void;
+    onFlowEvent?: (event: FlowEvent) => void;
   }): Promise<string> {
     if (params?.requiredEntitlementIdentifier) {
       const customerInfo = await this.purchases.getCustomerInfo();
@@ -328,7 +330,10 @@ export class PurchasesCommon {
       await this.purchases.presentPaywall({
         offering: offering ? offering : undefined,
         customerEmail: params?.customerEmail,
-        listener: params?.onInteraction ? { onInteraction: params.onInteraction } : undefined,
+        listener:
+          params?.onInteraction || params?.onFlowEvent
+            ? { onInteraction: params.onInteraction, onFlowEvent: params.onFlowEvent }
+            : undefined,
       });
       return 'PURCHASED';
     } catch (e) {

@@ -4,6 +4,7 @@
 
 ```ts
 
+import { FlowEvent } from '@revenuecat/purchases-js';
 import { PaywallInteractionEvent } from '@revenuecat/purchases-js';
 
 // @public
@@ -55,6 +56,7 @@ export class PurchasesCommon {
         presentedOfferingContext?: Record<string, unknown>;
         customerEmail?: string;
         onInteraction?: (event: PaywallInteractionEvent) => void;
+        onFlowEvent?: (event: FlowEvent) => void;
     }): Promise<string>;
     // (undocumented)
     purchasePackage(purchaseParams: {

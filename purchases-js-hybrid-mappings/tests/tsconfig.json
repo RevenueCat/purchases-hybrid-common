@@ -3,6 +3,6 @@
   "compilerOptions": {
     "noEmit": true
   },
-  "include": ["paywall-interaction-event-parity.ts"],
+  "include": ["*-parity.ts"],
   "exclude": []
 }

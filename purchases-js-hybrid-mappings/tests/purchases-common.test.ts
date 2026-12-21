@@ -989,6 +989,21 @@ describe('PurchasesCommon', () => {
       });
     });
 
+    it('forwards Flow events including screen type arrays', async () => {
+      const onFlowEvent = jest.fn();
+      const event = { event_type: 'flow_step_started', timestamp: 123, screen_type: ['paywall'] };
+      mockPurchasesInstance.presentPaywall.mockImplementation(
+        async (options: { listener?: { onFlowEvent?: (event: unknown) => void } }) => {
+          options.listener?.onFlowEvent?.(event);
+          return mockPurchaseResult;
+        },
+      );
+
+      await purchasesCommon.presentPaywall({ onFlowEvent });
+
+      expect(onFlowEvent).toHaveBeenCalledWith(event);
+    });
+
     it('forwards paywall interactions to onInteraction', async () => {
       const onInteraction = jest.fn();
       const event = {

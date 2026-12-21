@@ -13,3 +13,4 @@ export * from './paywallInteractionEvent';
 export * from './adRewards';
 export * from './authentication';
 export * from './customerAttribute';
+export * from './flowEvent';

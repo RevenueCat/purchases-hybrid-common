@@ -53,6 +53,11 @@ public protocol PaywallViewControllerDelegateWrapper: AnyObject {
     optional func paywallViewController(_ controller: PaywallViewController,
                                         didTrackInteraction eventDictionary: [String: Any])
 
+    /// Notifies that a Flow step or paywall lifecycle event was tracked.
+    @objc(paywallViewController:didTrackFlowEvent:)
+    optional func paywallViewController(_ controller: PaywallViewController,
+                                        didTrackFlowEvent eventDictionary: [String: Any])
+
     /// Notifies that the purchase operation has failed in a ``PaywallViewController``.
     @objc(paywallViewController:didFailPurchasingWithErrorDictionary:)
     optional func paywallViewController(_ controller: PaywallViewController,

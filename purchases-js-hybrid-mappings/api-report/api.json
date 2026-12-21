@@ -908,6 +908,15 @@
                 },
                 {
                   "kind": "Content",
+                  "text": ") => void;\n        onFlowEvent?: (event: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "FlowEvent",
+                  "canonicalReference": "@revenuecat/purchases-js!FlowEvent:interface"
+                },
+                {
+                  "kind": "Content",
                   "text": ") => void;\n    }"
                 },
                 {
@@ -930,8 +939,8 @@
               ],
               "isStatic": false,
               "returnTypeTokenRange": {
-                "startIndex": 7,
-                "endIndex": 9
+                "startIndex": 9,
+                "endIndex": 11
               },
               "releaseTag": "Public",
               "isProtected": false,
@@ -941,7 +950,7 @@
                   "parameterName": "params",
                   "parameterTypeTokenRange": {
                     "startIndex": 1,
-                    "endIndex": 6
+                    "endIndex": 8
                   },
                   "isOptional": true
                 }

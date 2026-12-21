@@ -506,6 +506,12 @@ extension PaywallProxy: PaywallViewControllerDelegate {
     }
 
     public func paywallViewController(_ controller: PaywallViewController,
+                                      didTrackFlowEvent event: FlowEvent) {
+        self.resolvedDelegate(for: controller)?
+            .paywallViewController?(controller, didTrackFlowEvent: event.rawProperties)
+    }
+
+    public func paywallViewController(_ controller: PaywallViewController,
                                       didFailPurchasingWith error: NSError) {
         let errorContainer = ErrorContainer(error: error, extraPayload: [:])
         self.resolvedDelegate(for: controller)?
