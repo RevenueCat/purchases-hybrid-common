@@ -29,6 +29,7 @@ describe('PurchasesCommon', () => {
     purchasePackage: jest.fn(),
     getCustomerInfo: jest.fn(),
     changeUser: jest.fn(),
+    identifyUser: jest.fn(),
     getCurrentOfferingForPlacement: jest.fn(),
     isEntitledTo: jest.fn(),
     close: jest.fn(),
@@ -342,6 +343,147 @@ describe('PurchasesCommon', () => {
 
         expect(Purchases.configure).toHaveBeenCalledWith(expect.objectContaining({ httpConfig: undefined }));
       });
+    });
+  });
+
+  describe('logIn', () => {
+    let storage: Map<string, string>;
+
+    const configure = (appUserId: string | undefined): PurchasesCommon =>
+      PurchasesCommon.configure({
+        apiKey: 'test_api_key',
+        appUserId,
+        flavor: 'test_flavor',
+        flavorVersion: '1.0.0',
+      });
+
+    beforeEach(() => {
+      storage = new Map<string, string>();
+      mockLocalStorage.getItem.mockImplementation((key: string) => storage.get(key) ?? null);
+      mockLocalStorage.setItem.mockImplementation((key: string, value: string) => {
+        storage.set(key, value);
+      });
+      mockPurchasesInstance.identifyUser.mockImplementation(async (appUserId: string) => {
+        mockPurchasesInstance.getAppUserId.mockReturnValue(appUserId);
+        return { customerInfo, wasCreated: true };
+      });
+    });
+
+    afterEach(() => {
+      mockLocalStorage.getItem.mockReset();
+      mockLocalStorage.setItem.mockReset();
+      mockPurchasesInstance.identifyUser.mockReset();
+      mockPurchasesInstance.getAppUserId.mockReset();
+    });
+
+    it.each([
+      ['an anonymous user', undefined, 'anonymous_id'],
+      ['another logged in user', 'previous_user_id', 'previous_user_id'],
+    ])(
+      'should store the logged in userId over %s so a later configure restores it',
+      async (_description, configuredAppUserId, previousStoredUserId) => {
+        purchasesCommon = configure(configuredAppUserId);
+        expect(storage.get('revenuecat_user_id')).toBe(previousStoredUserId);
+
+        await expect(purchasesCommon.logIn('logged_in_user_id')).resolves.toMatchObject({
+          created: true,
+        });
+
+        expect(mockPurchasesInstance.identifyUser).toHaveBeenCalledWith('logged_in_user_id');
+        expect(storage.get('revenuecat_user_id')).toBe('logged_in_user_id');
+
+        configure(undefined);
+
+        expect(Purchases.configure).toHaveBeenLastCalledWith({
+          apiKey: 'test_api_key',
+          appUserId: 'logged_in_user_id',
+          httpConfig: undefined,
+        });
+      },
+    );
+
+    it('should store the user the SDK ended up with when logIn calls overlap', async () => {
+      purchasesCommon = configure(undefined);
+      mockPurchasesInstance.identifyUser.mockResolvedValue({ customerInfo, wasCreated: false });
+      mockPurchasesInstance.getAppUserId.mockReturnValue('latest_user_id');
+
+      await purchasesCommon.logIn('earlier_user_id');
+
+      expect(storage.get('revenuecat_user_id')).toBe('latest_user_id');
+    });
+
+    it('should not touch the stored userId when the logIn fails', async () => {
+      purchasesCommon = configure('previous_user_id');
+      mockPurchasesInstance.identifyUser.mockRejectedValue(
+        new PurchasesError(ErrorCode.InvalidAppUserIdError, 'Invalid user id'),
+      );
+
+      await expect(purchasesCommon.logIn('invalid/user_id')).rejects.toMatchObject({
+        code: String(ErrorCode.InvalidAppUserIdError),
+      });
+
+      expect(mockLocalStorage.setItem).toHaveBeenCalledTimes(1);
+      expect(storage.get('revenuecat_user_id')).toBe('previous_user_id');
+    });
+
+    it('should still log in and warn when the userId cannot be stored', async () => {
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        purchasesCommon = configure('previous_user_id');
+        mockLocalStorage.setItem.mockImplementationOnce(() => {
+          throw new Error('QuotaExceededError');
+        });
+
+        await expect(purchasesCommon.logIn('logged_in_user_id')).resolves.toMatchObject({
+          created: true,
+        });
+
+        expect(warnSpy).toHaveBeenCalledWith(
+          'Could not persist the user ID on logIn: Error: QuotaExceededError',
+        );
+      } finally {
+        warnSpy.mockRestore();
+      }
+    });
+
+    it('should not overwrite the stored userId when a logIn resolves after a newer configure', async () => {
+      const staleInstance = configure('previous_user_id');
+      let resolveIdentifyUser = (): void => {};
+      mockPurchasesInstance.identifyUser.mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            resolveIdentifyUser = (): void => {
+              mockPurchasesInstance.getAppUserId.mockReturnValue('stale_user_id');
+              resolve({ customerInfo, wasCreated: true });
+            };
+          }),
+      );
+      const staleLogIn = staleInstance.logIn('stale_user_id');
+
+      configure('newer_user_id');
+      resolveIdentifyUser();
+
+      await expect(staleLogIn).resolves.toMatchObject({ created: true });
+      expect(storage.get('revenuecat_user_id')).toBe('newer_user_id');
+    });
+
+    it('should log in without localStorage', async () => {
+      Object.defineProperty(global, 'localStorage', {
+        value: undefined,
+        writable: true,
+        configurable: true,
+      });
+      purchasesCommon = configure(undefined);
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        await expect(purchasesCommon.logIn('logged_in_user_id')).resolves.toMatchObject({
+          created: true,
+        });
+
+        expect(warnSpy).not.toHaveBeenCalled();
+      } finally {
+        warnSpy.mockRestore();
+      }
     });
   });
 

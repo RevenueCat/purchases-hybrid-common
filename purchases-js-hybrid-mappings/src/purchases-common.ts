@@ -203,6 +203,18 @@ export class PurchasesCommon {
   public async logIn(appUserId: string): Promise<Record<string, unknown>> {
     try {
       const { customerInfo, wasCreated } = await this.purchases.identifyUser(appUserId);
+      try {
+        // A logIn from an instance that configure() has since replaced must not overwrite the
+        // user ID stored by the newer instance.
+        if (PurchasesCommon.instance === this && typeof localStorage !== 'undefined') {
+          localStorage.setItem(
+            PurchasesCommon.APP_USER_ID_STORAGE_KEY,
+            this.purchases.getAppUserId(),
+          );
+        }
+      } catch (error) {
+        Logger.warn(`Could not persist the user ID on logIn: ${error}`);
+      }
       return {
         customerInfo: mapCustomerInfo(customerInfo),
         created: wasCreated,
