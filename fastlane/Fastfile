@@ -146,7 +146,7 @@ end
 desc "Update typescript library API report"
 lane :update_typescript_api_report do
   Dir.chdir(File.expand_path('typescript', get_root_folder)) do
-    sh("yarn install --frozen-lockfile && yarn build && yarn extract-api")
+    sh("test -f yarn.lock && yarn install --frozen-lockfile --ignore-scripts && yarn build && yarn extract-api")
   end
 end
 
@@ -608,21 +608,21 @@ platform :web do
   desc "Run tests for purchases-js-hybrid-mappings"
   lane :test_js_mappings do |options|
     Dir.chdir(File.expand_path('purchases-js-hybrid-mappings', get_root_folder)) do
-      sh("yarn install --frozen-lockfile && yarn test")
+      sh("test -f yarn.lock && yarn install --frozen-lockfile --ignore-scripts && yarn test")
     end
   end
 
   desc "Run API tests for purchases-js-hybrid-mappings"
   lane :test_js_mappings_api do |options|
     Dir.chdir(File.expand_path('purchases-js-hybrid-mappings', get_root_folder)) do
-      sh("yarn install --frozen-lockfile && yarn api-test:ci")
+      sh("test -f yarn.lock && yarn install --frozen-lockfile --ignore-scripts && yarn api-test:ci")
     end
   end
 
   desc "Run linter for purchases-js-hybrid-mappings"
   lane :lint_js_mappings do |options|
     Dir.chdir(File.expand_path('purchases-js-hybrid-mappings', get_root_folder)) do
-      sh("yarn install --frozen-lockfile && yarn format:check && yarn lint")
+      sh("test -f yarn.lock && yarn install --frozen-lockfile --ignore-scripts && yarn format:check && yarn lint")
     end
   end
 
@@ -647,7 +647,7 @@ end
 
 def build_and_publish_npm_package(folder, dry_run: false)
   build_args = [
-    'yarn install --frozen-lockfile && yarn build'
+    'test -f yarn.lock && yarn install --frozen-lockfile --ignore-scripts && yarn build'
   ]
 
   package_folder = File.expand_path(folder, get_root_folder)
