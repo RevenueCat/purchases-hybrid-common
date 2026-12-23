@@ -457,9 +457,7 @@ internal class ConfiguringUnitTests {
 
     // iamEnabled is internal to the purchases module.
     private fun PurchasesConfiguration.iamEnabledValue(): Boolean =
-        PurchasesConfiguration::class.java.getDeclaredField("iamEnabled")
-            .apply { isAccessible = true }
-            .getBoolean(this)
+        PurchasesConfiguration::class.java.getMethod("getIamEnabled\$purchases").invoke(this) as Boolean
 
     private fun assertConfiguration(
         purchasesConfigurationSlot: CapturingSlot<PurchasesConfiguration>,
