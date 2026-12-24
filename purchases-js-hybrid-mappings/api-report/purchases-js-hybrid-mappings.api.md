@@ -67,6 +67,11 @@ export class PurchasesCommon {
         customerEmail?: string;
         selectedLocale?: string;
         defaultLocale?: string;
+        productChangeInfo?: {
+            subscriptionId?: string;
+            productIdentifier?: string;
+            subscriberToken?: string;
+        } | null;
     }): Promise<Record<string, unknown>>;
     // (undocumented)
     setAttributes(attributes: {

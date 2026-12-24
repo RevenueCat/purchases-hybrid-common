@@ -880,6 +880,126 @@ describe('PurchasesCommon', () => {
         underlyingErrorMessage: '',
       });
     });
+
+    const purchaseWithChange = async (productChangeInfo: unknown): Promise<void> => {
+      mockPurchasesInstance.getOfferings.mockResolvedValue({
+        all: { test_offering: mockOffering },
+        current: mockOffering,
+      });
+      mockPurchasesInstance.purchase.mockResolvedValue(mockPurchaseResult);
+      await purchasesCommon.purchasePackage({
+        packageIdentifier: 'test_package',
+        presentedOfferingContext: { offeringIdentifier: 'test_offering' },
+        customerEmail: 'test@example.com',
+        productChangeInfo: productChangeInfo as {
+          subscriptionId?: string;
+          productIdentifier?: string;
+          subscriberToken?: string;
+        },
+      });
+    };
+
+    it('forwards a subscription id for an existing subscriber upgrade', async () => {
+      await purchaseWithChange({
+        subscriptionId: 'sub_monthly',
+        subscriberToken: 'subscriber-token',
+      });
+
+      expect(mockPurchasesInstance.purchase).toHaveBeenCalledWith(
+        expect.objectContaining({
+          productChangeInfo: {
+            subscriptionId: 'sub_monthly',
+            subscriberToken: 'subscriber-token',
+          },
+        }),
+      );
+    });
+
+    it('forwards a product identifier for an existing subscriber downgrade', async () => {
+      await purchaseWithChange({
+        productIdentifier: 'premium_monthly',
+        subscriberToken: 'subscriber-token',
+      });
+
+      expect(mockPurchasesInstance.purchase).toHaveBeenCalledWith(
+        expect.objectContaining({
+          productChangeInfo: {
+            productIdentifier: 'premium_monthly',
+            subscriberToken: 'subscriber-token',
+          },
+        }),
+      );
+    });
+
+    it('forwards a subscriber token alone so purchases-js can infer the subscription', async () => {
+      await purchaseWithChange({
+        subscriberToken: 'subscriber-token',
+      });
+
+      expect(mockPurchasesInstance.purchase).toHaveBeenCalledWith(
+        expect.objectContaining({
+          productChangeInfo: {
+            subscriberToken: 'subscriber-token',
+          },
+        }),
+      );
+    });
+
+    it('starts a new purchase when product change information is omitted', async () => {
+      await purchaseWithChange(undefined);
+
+      expect(mockPurchasesInstance.purchase).toHaveBeenCalledWith({
+        rcPackage: mockOffering.availablePackages[0],
+        purchaseOption: null,
+        customerEmail: 'test@example.com',
+        selectedLocale: 'es-US',
+        defaultLocale: undefined,
+      });
+    });
+
+    it('rejects product change metadata that has no web billing fields', async () => {
+      await expect(
+        purchaseWithChange({
+          oldProductIdentifier: 'premium_monthly',
+          replacementMode: 'DEFERRED',
+          subscriptionId: '   ',
+          subscriberToken: 12,
+        }),
+      ).rejects.toMatchObject({
+        code: String(ErrorCode.PurchaseInvalidError),
+        message: 'productChangeInfo needs a subscriptionId, productIdentifier, or subscriberToken.',
+      });
+
+      expect(mockPurchasesInstance.purchase).not.toHaveBeenCalled();
+    });
+
+    it('does not purchase when this purchases-js build cannot change a subscription', async () => {
+      const purchasesPrototype = Purchases.prototype as { resolveProductChange?: unknown };
+      const resolveProductChange = purchasesPrototype.resolveProductChange;
+      purchasesPrototype.resolveProductChange = undefined;
+
+      try {
+        await expect(
+          purchaseWithChange({
+            subscriptionId: 'sub_monthly',
+            subscriberToken: 'subscriber-token',
+          }),
+        ).rejects.toMatchObject({
+          code: String(ErrorCode.ConfigurationError),
+          message:
+            'This version of purchases-js cannot change an existing subscription, so the purchase was not started.',
+        });
+        expect(mockPurchasesInstance.purchase).not.toHaveBeenCalled();
+      } finally {
+        purchasesPrototype.resolveProductChange = resolveProductChange;
+      }
+    });
+
+    it('runs against a purchases-js build that can change a subscription', () => {
+      expect(
+        typeof (Purchases.prototype as { resolveProductChange?: unknown }).resolveProductChange,
+      ).toBe('function');
+    });
   });
 
   describe('getOfferings', () => {
