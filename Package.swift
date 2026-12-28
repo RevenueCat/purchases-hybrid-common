@@ -22,7 +22,7 @@ let package = Package(
             targets: ["PurchasesHybridCommonUI"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/RevenueCat/purchases-ios-spm", exact: "5.114.0"),
+        .package(url: "https://github.com/RevenueCat/purchases-ios-spm", exact: "5.115.1"),
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.

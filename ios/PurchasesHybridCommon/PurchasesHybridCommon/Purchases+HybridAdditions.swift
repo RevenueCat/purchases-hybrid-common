@@ -126,11 +126,10 @@ import Foundation
             enableExternalPurchasesInSimulator: enableExternalPurchasesInSimulator
         )
 
-        if let keychainAccessGroup, iamEnabled {
-            configurationBuilder = configurationBuilder.with(iamEnabled: iamEnabled,
-                                                             keychainAccessGroup: keychainAccessGroup)
-        } else {
-            configurationBuilder = configurationBuilder.with(iamEnabled: iamEnabled)
+        if iamEnabled {
+            let authenticationConfiguration = AuthenticationConfiguration()
+            authenticationConfiguration.keychainAccessGroup = keychainAccessGroup
+            configurationBuilder = configurationBuilder.with(authenticationConfiguration: authenticationConfiguration)
         }
 
         let purchases = self.configure(with: configurationBuilder.build())

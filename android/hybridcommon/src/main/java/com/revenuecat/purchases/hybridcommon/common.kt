@@ -57,6 +57,7 @@ import com.revenuecat.purchases.hybridcommon.mappers.mainScope
 import com.revenuecat.purchases.hybridcommon.mappers.map
 import com.revenuecat.purchases.hybridcommon.mappers.mapAsync
 import com.revenuecat.purchases.hybridcommon.mappers.toMap
+import com.revenuecat.purchases.identity.AuthenticationConfiguration
 import com.revenuecat.purchases.interfaces.GetPackagesForPurchaseCallback
 import com.revenuecat.purchases.interfaces.GetVirtualCurrenciesCallback
 import com.revenuecat.purchases.interfaces.RedeemWebPurchaseListener
@@ -1042,7 +1043,9 @@ fun configure(
             deviceIdentifierCollectionMode?.let { configureDeviceIdentifierCollectionMode(it) }
             preferredLocale?.let { preferredUILocaleOverride(it) }
             configureGalaxyBillingModeIfNeeded(store, galaxyBillingMode)
-            iamEnabled?.let { iamEnabled(it) }
+            if (iamEnabled == true) {
+                authenticationConfiguration(AuthenticationConfiguration.Builder().build())
+            }
             adTrackingEnabled?.let { adTrackingEnabled(it) }
         }.also { Purchases.configure(it.build()) }
 }
