@@ -178,7 +178,7 @@ For iOS and Android, this repository provides two libraries each (core + UI):
 | tvOS | 13.0+ |
 | watchOS | 6.2+ |
 | visionOS | 1.0+ |
-| Android | minSdk 21 |
+| Android | minSdk 23 |
 
 Don't raise minimum versions unless explicitly required and justified.
 
