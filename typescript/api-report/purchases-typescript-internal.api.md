@@ -106,6 +106,7 @@ export interface ErrorInfo {
 // @public
 export const FLOW_EVENT_KEYS: {
     readonly EVENT_TYPE: "event_type";
+    readonly EVENT_ID: "event_id";
     readonly TIMESTAMP: "timestamp";
     readonly TRACE_ID: "trace_id";
     readonly FLOW_ID: "flow_id";
@@ -128,6 +129,25 @@ export const FLOW_EVENT_KEYS: {
     readonly SESSION_ID: "session_id";
     readonly DISPLAY_MODE: "display_mode";
     readonly DARK_MODE: "dark_mode";
+    readonly COMPONENT_TYPE: "component_type";
+    readonly COMPONENT_VALUE: "component_value";
+    readonly COMPONENT_NAME: "component_name";
+    readonly COMPONENT_URL: "component_url";
+    readonly ORIGIN_INDEX: "origin_index";
+    readonly DESTINATION_INDEX: "destination_index";
+    readonly ORIGIN_CONTEXT_NAME: "origin_context_name";
+    readonly DESTINATION_CONTEXT_NAME: "destination_context_name";
+    readonly DEFAULT_INDEX: "default_index";
+    readonly ORIGIN_PACKAGE_ID: "origin_package_id";
+    readonly DESTINATION_PACKAGE_ID: "destination_package_id";
+    readonly DEFAULT_PACKAGE_ID: "default_package_id";
+    readonly CURRENT_PACKAGE_ID: "current_package_id";
+    readonly RESULTING_PACKAGE_ID: "resulting_package_id";
+    readonly ORIGIN_PRODUCT_ID: "origin_product_id";
+    readonly DESTINATION_PRODUCT_ID: "destination_product_id";
+    readonly DEFAULT_PRODUCT_ID: "default_product_id";
+    readonly CURRENT_PRODUCT_ID: "current_product_id";
+    readonly RESULTING_PRODUCT_ID: "resulting_product_id";
 };
 
 // @public
@@ -137,16 +157,44 @@ export const FLOW_EVENT_TYPES: {
     readonly FLOW_CLOSE: "flow_close";
     readonly PAYWALL_IMPRESSION: "paywall_impression";
     readonly PAYWALL_CLOSE: "paywall_close";
+    readonly FLOW_COMPONENT_INTERACTED: "flow_component_interacted";
 };
 
 // @public
 export interface FlowEvent {
     // (undocumented)
+    readonly component_name?: string;
+    // (undocumented)
+    readonly component_type?: string;
+    // (undocumented)
+    readonly component_url?: string;
+    // (undocumented)
+    readonly component_value?: string;
+    // (undocumented)
+    readonly current_package_id?: string;
+    // (undocumented)
+    readonly current_product_id?: string;
+    // (undocumented)
     readonly dark_mode?: boolean;
+    // (undocumented)
+    readonly default_index?: number;
+    // (undocumented)
+    readonly default_package_id?: string;
+    // (undocumented)
+    readonly default_product_id?: string;
+    // (undocumented)
+    readonly destination_context_name?: string;
+    // (undocumented)
+    readonly destination_index?: number;
+    // (undocumented)
+    readonly destination_package_id?: string;
+    // (undocumented)
+    readonly destination_product_id?: string;
     // (undocumented)
     readonly display_mode?: string;
     // (undocumented)
     readonly entry_reason?: string;
+    readonly event_id?: string;
     readonly event_type: string;
     // (undocumented)
     readonly experiment_id?: string;
@@ -167,9 +215,21 @@ export interface FlowEvent {
     // (undocumented)
     readonly offering_id?: string;
     // (undocumented)
+    readonly origin_context_name?: string;
+    // (undocumented)
+    readonly origin_index?: number;
+    // (undocumented)
+    readonly origin_package_id?: string;
+    // (undocumented)
+    readonly origin_product_id?: string;
+    // (undocumented)
     readonly paywall_id?: string;
     // (undocumented)
     readonly paywall_revision?: number;
+    // (undocumented)
+    readonly resulting_package_id?: string;
+    // (undocumented)
+    readonly resulting_product_id?: string;
     // (undocumented)
     readonly screen_name?: string;
     // (undocumented)
@@ -358,6 +418,7 @@ export interface PaywallInteractionEvent {
     readonly destination_product_id?: string;
     // (undocumented)
     readonly display_mode?: string;
+    readonly event_id?: string;
     // (undocumented)
     readonly locale?: string;
     // (undocumented)
