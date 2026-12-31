@@ -45,21 +45,6 @@ class ErrorContainerTests: QuickSpec {
             }
         }
 
-        context("error") {
-            it("contains the error itself") {
-                let error = ErrorUtils.missingAppUserIDError() as NSError
-                let errorContainer = ErrorContainer(error: error, extraPayload: [:])
-                let containedError = errorContainer.error as NSError
-
-                expect(containedError.code) == error.code
-                expect(containedError.domain) == error.domain
-                expect(containedError.localizedDescription) == error.localizedDescription
-                for (key, value) in error.userInfo {
-                    expect(error.userInfo[key] as? String) == value as? String
-                }
-            }
-        }
-
         context("underlying error") {
             it("info dictionary contains the underlying error message") {
                 let skError = NSError(

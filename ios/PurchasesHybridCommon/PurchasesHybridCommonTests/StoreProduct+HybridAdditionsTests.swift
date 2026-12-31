@@ -194,27 +194,7 @@ class StoreProductHybridAdditionsTests: QuickSpec {
 
             if #available(iOS 26.4, macOS 26.4, tvOS 26.4, watchOS 26.4, visionOS 26.4, *) {
                 it("populates installmentsInfo on the product when present") {
-                    let storeProduct = TestStoreProduct(
-                        localizedTitle: "Installments Product",
-                        price: Decimal(0.99),
-                        currencyCode: "USD",
-                        localizedPriceString: "$0.99",
-                        productIdentifier: "installments_monthly",
-                        productType: .autoRenewableSubscription,
-                        localizedDescription: "A product with installments",
-                        subscriptionPeriod: SubscriptionPeriod(value: 1, unit: .month),
-                        locale: Locale(identifier: "en_US"),
-                        installmentsInfo: InstallmentsInfo(
-                            commitmentInstallmentsCount: 12,
-                            commitmentInstallmentPeriod: SubscriptionPeriod(value: 1, unit: .month),
-                            installmentBillingPrice: Decimal(0.99),
-                            installmentBillingDisplayPrice: "$0.99",
-                            commitmentTotalPeriod: SubscriptionPeriod(value: 1, unit: .year),
-                            commitmentTotalPrice: Decimal(11.88),
-                            commitmentTotalDisplayPrice: "$11.88",
-                            billingPlanType: .monthly
-                        )
-                    ).toStoreProduct()
+                    let storeProduct = Self.testStoreProduct(billingPlanType: .monthly)
 
                     let installmentsInfo = storeProduct.rc_dictionary["installmentsInfo"] as? [String: Any]
 

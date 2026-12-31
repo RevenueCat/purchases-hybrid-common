@@ -105,14 +105,6 @@ class CommonPurchaseParamsTests: QuickSpec {
             }
 
             context("error handling") {
-                it("throws error when neither packageIdentifier nor productIdentifier is present") {
-                    let options: [String: Any] = [:]
-
-                    expect {
-                        try CommonFunctionality.validatePurchaseParams(options)
-                    }.to(throwError())
-                }
-
                 it("throws purchaseInvalidError when neither identifier is present") {
                     let options: [String: Any] = [:]
 
